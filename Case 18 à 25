@@ -1,1 +1,1368 @@
+(function () {
+  "use strict";
+  const HEART_D = "M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z";
+  const HEART = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${HEART_D}"/></svg>`;
+  const STAR = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg>`;
+  const reduce = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const h = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+  const toTop = () => { const m = document.getElementById("modal-content"); if (m) m.scrollTop = 0; };
+  const shuffle = a => { const o = a.slice(); for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; } return o; };
+  const sel = (n, one, many) => n + " " + (n > 1 ? many : one);
+  function burst(x, y, n) {
+    if (reduce) return;
+    const cols = ["#B5313F", "#E58C99", "#F4C6CC", "#D6B46A", "#D9A58F"];
+    for (let i = 0; i < n; i++) {
+      const kind = i % 3, p = h("span", "av-fx", kind === 0 ? HEART : kind === 1 ? STAR : "");
+      if (kind === 2) { p.style.width = "9px"; p.style.height = "14px"; p.style.background = cols[i % cols.length]; p.style.borderRadius = "2px"; }
+      else { const s = 14 + Math.random() * 16; p.style.width = p.style.height = s + "px"; }
+      p.style.left = x + "px"; p.style.top = y + "px"; p.style.color = cols[i % cols.length];
+      document.body.appendChild(p);
+      const a = Math.random() * 6.283, d = 60 + Math.random() * 160;
+      p.animate([
+        { transform: "translate(-50%,-50%) scale(.3) rotate(0deg)", opacity: 1 },
+        { transform: `translate(calc(-50% + ${Math.cos(a) * d}px), calc(-50% + ${Math.sin(a) * d - 60}px)) scale(1) rotate(${(Math.random() - 0.5) * 540}deg)`, opacity: 1, offset: 0.65 },
+        { transform: `translate(calc(-50% + ${Math.cos(a) * d * 1.1}px), calc(-50% + ${Math.sin(a) * d + 40}px)) scale(.8) rotate(${(Math.random() - 0.5) * 700}deg)`, opacity: 0 }
+      ], { duration: 1300 + Math.random() * 800, easing: "cubic-bezier(.2,.7,.3,1)" }).onfinish = () => p.remove();
+    }
+  }
+  const burstAt = (el, n) => { if (!el) return; const r = el.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + Math.min(r.height / 2, 60), n); };
+  window.AV = { h, toTop, shuffle, burst, burstAt, reduce, HEART, STAR, HEART_D, sel };
+  window.avMount = function (cls) {
+    const body = document.getElementById("modal-body");
+    body.innerHTML = "";
+    const root = h("div", "av " + cls);
+    body.appendChild(root);
+    return root;
+  };
+})();
+
+
+/* =====================================================
+   CASE 18 : NOTRE BUCKET LIST ❤️
+   Modifie les idées ci-dessous : [emoji, texte]. Les idées ajoutées en jeu sont gardées dans le navigateur.
+===================================================== */
+(function () {
+  "use strict";
+  const { h, toTop, burstAt, sel } = window.AV;
+  const CATS = [
+    ["✈️", "Voyages et aventures", [
+      ["🏙️", "Partir en week-end dans une ville inconnue"], ["🚗", "Faire un road trip à deux"], ["🌍", "Voyager dans un pays que nous rêvons de visiter"], ["🛫", "Prendre l'avion ensemble"], ["🛖", "Dormir dans un logement insolite"], ["🏖️", "Partir à la mer pendant plusieurs jours"], ["🏰", "Découvrir une capitale européenne"], ["🧭", "Faire un voyage sans programme précis"], ["🌅", "Admirer un coucher de soleil dans un endroit magnifique"], ["🎒", "Partir spontanément pour une journée"]]],
+    ["💕", "Romantisme et moments à deux", [
+      ["🧺", "Faire un pique-nique au coucher du soleil"], ["✨", "Regarder les étoiles allongés côte à côte"], ["🕯️", "Organiser un dîner aux chandelles à la maison"], ["💌", "Écrire une lettre d'amour à ouvrir dans quelques années"], ["🥰", "Recréer notre premier rendez-vous"], ["📸", "Faire une séance photo de couple"], ["💃", "Danser un slow dans le salon"], ["📵", "Passer une journée entière sans téléphone"], ["💆", "Se faire un massage chacun son tour"], ["🎂", "Célébrer notre anniversaire de couple d'une manière spéciale"]]],
+    ["🎢", "Défis et nouvelles expériences", [
+      ["🔐", "Faire un escape game ensemble"], ["😱", "Tester une activité qui nous fait un peu peur"], ["🕺", "Prendre un cours de danse"], ["🎤", "Faire du karaoké"], ["🏅", "Participer à un défi sportif à deux"], ["🎯", "Essayer une activité complètement insolite"], ["👩‍🍳", "Faire un atelier de cuisine ou de pâtisserie"], ["📚", "Apprendre quelque chose de nouveau ensemble"], ["🎁", "Faire une journée où chacun choisit une activité surprise"], ["📆", "Se lancer un défi pendant 30 jours"]]],
+    ["🍿", "Gourmandises et plaisirs", [
+      ["🙈", "Faire une soirée dégustation à l'aveugle"], ["🍽️", "Préparer un repas de trois plats ensemble"], ["🥞", "Faire une soirée crêpes"], ["🍴", "Tester un restaurant que nous ne connaissons pas"], ["🧑‍🍳", "Créer notre recette signature"], ["🧁", "Faire un concours de pâtisserie"], ["🥐", "Organiser un brunch maison"], ["🌏", "Goûter une spécialité d'un autre pays"], ["🎬", "Faire une soirée cinéma avec un énorme plateau de gourmandises"], ["🛏️", "Préparer un petit-déjeuner au lit"]]],
+    ["📸", "Souvenirs et traditions", [
+      ["📖", "Créer un album photo de notre couple"], ["📦", "Faire une boîte à souvenirs"], ["📝", "Écrire une liste de nos meilleurs souvenirs chaque année"], ["🪄", "Créer une tradition rien qu'à nous"], ["📍", "Prendre une photo au même endroit chaque année"], ["🎞️", "Faire une vidéo de nos meilleurs moments"], ["🎶", "Créer une playlist de notre couple"], ["🎄", "Célébrer Noël ensemble"], ["🎆", "Fêter le Nouvel An ensemble"], ["⏳", "Ouvrir une lettre que nous nous sommes écrite dans cinq ans"]]],
+    ["🏡", "Projets et futur", [
+      ["🏠", "Vivre ensemble"], ["🪴", "Décorer notre futur logement"], ["🐾", "Adopter un animal"], ["🗺️", "Faire un grand voyage ensemble"], ["🧸", "Construire notre petit cocon"], ["👨‍👩‍👧", "Organiser des vacances en famille"], ["📌", "Avoir un endroit préféré rien qu'à nous"], ["🌟", "Réaliser un rêve important de l'autre"], ["🗒️", "Créer une liste de projets pour les cinq prochaines années"], ["🔭", "Continuer à découvrir de nouvelles choses ensemble"]]]
+  ];
+  const FINAL = "Ce ne sont que quelques idées parmi toutes les aventures qui nous attendent. J'ai hâte de réaliser tous ces projets avec toi, de découvrir de nouveaux endroits et surtout de continuer à construire notre histoire. ❤️";
+  const KEY = "bucket-state-v2";
+  let run = 0, root, S;
+
+  const save = () => store(KEY, S);
+  const baseTotal = () => CATS.reduce((n, c) => n + c[2].length, 0);
+  const allIds = () => { const a = []; CATS.forEach((c, ci) => c[2].forEach((_, i) => a.push("s" + ci + "-" + i))); S.custom.forEach(c => a.push("u" + c.id)); return a; };
+
+  function banner(n, total) {
+    if (n === 0) return "";
+    if (total > 0 && n === total) return "Tout est coché, quelle équipe de rêve ! ❤️";
+    if (n >= 10) return "Déjà " + n + " projets réalisés ensemble : on forme vraiment une belle équipe ! ❤️";
+    if (n >= 3) return "Déjà " + n + " projets réalisés ensemble, bravo à nous deux ! ❤️";
+    return "";
+  }
+
+  function build() {
+    const id = run;
+    root.innerHTML = "";
+    const els = {};   // id -> { card, done, star }
+    let filter = "all";
+
+    const top = h("div", "bl-top");
+    top.innerHTML = `<p class="av-kick">Case 18</p><h3 class="av-title" style="font-size:34px;margin-bottom:4px">Notre Bucket List ❤️</h3><div class="av-count"></div><div class="av-bar"><i></i></div>`;
+    const gcount = top.querySelector(".av-count"), gbar = top.querySelector(".av-bar i");
+    const intro = h("p", "av-note", "Toutes les aventures que nous aimerions vivre ensemble. Garde « J'aimerais le faire » pour nos envies, passe sur « Déjà réalisé » quand c'est fait, et mets une étoile ⭐ sur tes préférées.");
+    const ban = h("div", "bl-banner"); ban.hidden = true; ban.setAttribute("role", "status");
+    const filters = h("div", "bl-filters");
+    [["all", "Tout"], ["wish", "J'aimerais le faire"], ["done", "Déjà réalisé"], ["fav", "⭐ Favoris"]].forEach(([k, t]) => {
+      const b = h("button", "bl-chip" + (k === "all" ? " on" : ""), t); b.type = "button";
+      b.addEventListener("click", () => { filter = k; filters.querySelectorAll(".bl-chip").forEach(x => x.classList.toggle("on", x === b)); apply(); });
+      filters.appendChild(b);
+    });
+    const secs = h("div");
+    const fin = h("div", "av-final"); fin.innerHTML = "<p></p>"; fin.firstChild.textContent = FINAL;
+    root.append(top, intro, ban, filters, secs, fin);
+
+    function card(cid, emo, text, custom) {
+      const c = h("div", "bl-card");
+      c.innerHTML = `<span class="bl-emo" aria-hidden="true"></span><span class="bl-check" aria-hidden="true">✓</span><button type="button" class="bl-star" aria-label="Favori">★</button><p class="bl-txt"></p><div class="bl-seg" role="group"><button type="button" class="w">J'aimerais le faire</button><button type="button" class="d">Déjà réalisé</button></div>`;
+      c.querySelector(".bl-emo").textContent = emo; c.querySelector(".bl-txt").textContent = text;
+      const star = c.querySelector(".bl-star"), w = c.querySelector(".w"), d = c.querySelector(".d");
+      const setDone = v => {
+        const was = !!S.done[cid]; if (was === v) return;
+        if (v) S.done[cid] = true; else delete S.done[cid];
+        save(); refresh();
+        if (v) { c.classList.remove("pulse"); void c.offsetWidth; c.classList.add("pulse"); burstAt(c, 12); }
+      };
+      w.addEventListener("click", () => setDone(false)); d.addEventListener("click", () => setDone(true));
+      star.addEventListener("click", () => { if (S.fav[cid]) delete S.fav[cid]; else S.fav[cid] = true; save(); refresh(); });
+      els[cid] = { card: c, star, w, d };
+      if (custom) {
+        const tools = h("div", "bl-tools"), ed = h("button", "", "✎ Modifier"), del = h("button", "", "🗑 Supprimer"); ed.type = del.type = "button";
+        let t;
+        del.addEventListener("click", () => {
+          if (del.classList.contains("warn")) { clearTimeout(t); S.custom = S.custom.filter(x => "u" + x.id !== cid); delete S.done[cid]; delete S.fav[cid]; save(); renderCustom(); refresh(); return; }
+          del.classList.add("warn"); del.textContent = "Confirmer ?"; t = setTimeout(() => { del.classList.remove("warn"); del.textContent = "🗑 Supprimer"; }, 3000);
+        });
+        ed.addEventListener("click", () => {
+          const p = c.querySelector(".bl-txt"), cur = S.custom.find(x => "u" + x.id === cid);
+          const box = h("div", "bl-edit"), inp = h("input", "bl-in"); inp.value = cur.t; inp.maxLength = 120; inp.setAttribute("aria-label", "Modifier l'idée");
+          const ok = h("button", "av-btn main", "Enregistrer"); ok.type = "button"; ok.style.minHeight = "42px"; ok.style.padding = "8px 14px";
+          const go = () => { const v = inp.value.trim(); if (!v) return; cur.t = v; save(); renderCustom(); refresh(); };
+          ok.addEventListener("click", go); inp.addEventListener("keydown", e => { if (e.key === "Enter") go(); });
+          box.append(inp, ok); p.replaceWith(box); inp.focus(); ed.disabled = true;
+        });
+        tools.append(ed, del); c.appendChild(tools);
+      }
+      return c;
+    }
+
+    function section(emo, title, key) {
+      const s = h("section", "bl-sec"), head = h("div", "bl-sechead");
+      head.innerHTML = `<span aria-hidden="true" style="font-size:24px"></span><h4></h4><span class="bl-secprog"></span><div class="bl-mini"><i></i></div>`;
+      head.firstChild.textContent = emo; head.querySelector("h4").textContent = title;
+      const grid = h("div", "bl-cards"); s.append(head, grid); s._k = key; s._head = head; s._grid = grid;
+      return s;
+    }
+
+    const sections = [];
+    CATS.forEach((c, ci) => {
+      const s = section(c[0], c[1], "c" + ci); const ids = [];
+      c[2].forEach((it, i) => { const cid = "s" + ci + "-" + i; ids.push(cid); s._grid.appendChild(card(cid, it[0], it[1], false)); });
+      s._ids = () => ids; secs.appendChild(s); sections.push(s);
+    });
+
+    /* catégorie personnalisée */
+    const cs = section("💫", "Notre liste personnelle", "u");
+    cs._ids = () => S.custom.map(x => "u" + x.id);
+    const form = h("form", "bl-form"); form.setAttribute("aria-label", "Ajouter une idée");
+    const inp = h("input", "bl-in"); inp.placeholder = "Les choses que tu aimerais qu'on fasse ensemble"; inp.maxLength = 120; inp.setAttribute("aria-label", "Nouvelle idée");
+    const add = h("button", "av-btn main", "Ajouter à notre liste"); add.type = "submit"; add.style.minHeight = "46px";
+    form.append(inp, add);
+    form.addEventListener("submit", e => {
+      e.preventDefault(); const v = inp.value.trim(); if (!v) return;
+      S.custom.push({ id: Date.now().toString(36) + Math.floor(Math.random() * 99), t: v }); inp.value = ""; save(); renderCustom(); refresh();
+    });
+    cs.insertBefore(form, cs._grid); cs.insertBefore(h("p", "av-note", "Pour terminer, c'est à toi d'ajouter tes propres envies : les choses que tu aimerais qu'on fasse ensemble."), form); secs.appendChild(cs); sections.push(cs);
+    const empty = h("p", "bl-empty", "Aucune envie ajoutée pour l'instant. Écris la tienne juste au-dessus !");
+    cs.appendChild(empty);
+
+    function renderCustom() {
+      cs._grid.innerHTML = "";
+      S.custom.forEach(x => { const cid = "u" + x.id; cs._grid.appendChild(card(cid, "💫", x.t, true)); });
+      empty.hidden = S.custom.length > 0;
+    }
+
+    function refresh() {
+      const ids = allIds(), total = ids.length, n = ids.filter(i => S.done[i]).length;
+      gcount.textContent = sel(n, "projet réalisé", "projets réalisés") + " sur " + total;
+      gbar.style.width = (total ? n / total * 100 : 0) + "%";
+      const msg = banner(n, total); ban.hidden = !msg; ban.textContent = msg;
+      Object.keys(els).forEach(cid => {
+        const e = els[cid], dn = !!S.done[cid];
+        e.card.classList.toggle("done", dn);
+        e.w.classList.toggle("on", !dn); e.d.classList.toggle("on", dn); e.d.classList.toggle("dn", dn);
+        e.w.setAttribute("aria-pressed", String(!dn)); e.d.setAttribute("aria-pressed", String(dn));
+        e.star.classList.toggle("on", !!S.fav[cid]); e.star.setAttribute("aria-pressed", String(!!S.fav[cid]));
+        e.star.setAttribute("aria-label", S.fav[cid] ? "Retirer des favoris" : "Mettre en favori");
+      });
+      sections.forEach(s => {
+        const sid = s._ids(), k = sid.filter(i => S.done[i]).length;
+        s._head.querySelector(".bl-secprog").textContent = k + " / " + sid.length;
+        s._head.querySelector(".bl-mini i").style.width = (sid.length ? k / sid.length * 100 : 0) + "%";
+      });
+      apply();
+    }
+    function apply() {
+      Object.keys(els).forEach(cid => {
+        const dn = !!S.done[cid], fv = !!S.fav[cid];
+        els[cid].card.hidden = !(filter === "all" || (filter === "wish" && !dn) || (filter === "done" && dn) || (filter === "fav" && fv));
+      });
+      sections.forEach(s => {
+        if (s === cs) { empty.hidden = S.custom.length > 0 || filter !== "all"; form.hidden = filter !== "all"; s.hidden = filter !== "all" && !s._ids().some(i => !els[i].card.hidden); return; }
+        s.hidden = !s._ids().some(i => !els[i].card.hidden);
+      });
+    }
+    renderCustom(); refresh();
+  }
+
+  window.showBucketList = function () {
+    run++;
+    root = window.avMount("bl");
+    const saved = load(KEY, null);
+    S = { done: {}, fav: {}, custom: [] };
+    if (saved && typeof saved === "object") {
+      S.done = saved.done && typeof saved.done === "object" ? saved.done : {};
+      S.fav = saved.fav && typeof saved.fav === "object" ? saved.fav : {};
+      S.custom = Array.isArray(saved.custom) ? saved.custom.filter(x => x && typeof x.t === "string" && x.id != null) : [];
+    }
+    toTop(); build();
+  };
+})();
+
+
+/* =====================================================
+   CASE 19 : NOS QUESTIONS SANS FILTRE ❤️
+   Modifie les questions ci-dessous (elles sont mélangées à chaque partie).
+===================================================== */
+(function () {
+  "use strict";
+  const { h, toTop, shuffle, burst, reduce, sel } = window.AV;
+  const CATS = [
+    ["💞", "Notre couple et nos sentiments", [
+      "À quel moment as-tu compris que tu commençais à t'attacher à moi ?",
+      "Qu'est-ce qui t'a attiré chez moi en premier ?",
+      "Qu'est-ce que tu préfères dans notre relation ?",
+      "Y a-t-il quelque chose que tu aimerais que je fasse plus souvent ?",
+      "Est-ce que tu as déjà eu peur de me perdre ?",
+      "Qu'est-ce que tu n'oses pas toujours me dire ?",
+      "Quelle est la chose que tu apprécies le plus chez moi ?",
+      "Est-ce que tu as parfois besoin de plus d'attention de ma part ?",
+      "Quelle est ta plus grande peur concernant notre couple ?",
+      "Qu'est-ce qui te fait te sentir aimé par moi ?"]],
+    ["🤫", "Les petites vérités", [
+      "Quelle est mon habitude qui t'agace le plus ?",
+      "Quelle est la chose que je fais et que tu trouves bizarre ?",
+      "Est-ce que tu as déjà fait semblant d'aimer quelque chose pour me faire plaisir ?",
+      "Quelle est la chose que tu n'oses pas me demander ?",
+      "Est-ce que tu as déjà été vexé par quelque chose que j'ai dit sans me le faire savoir ?",
+      "Quelle est la première chose que tu remarques quand tu me retrouves ?",
+      "Est-ce que tu as déjà fait semblant de ne pas être jaloux ?",
+      "Quelle est la chose que tu aimerais changer dans nos habitudes ?",
+      "Est-ce que tu trouves que je te comprends suffisamment ?",
+      "Quelle vérité sur toi pourrais-tu avoir du mal à m'avouer ?"]],
+    ["🔥", "Attirance et intimité", [
+      "Qu'est-ce que tu trouves le plus attirant chez moi ?",
+      "Quel détail physique chez moi préfères-tu ?",
+      "Quel est le moment où tu me trouves le plus séduisant(e) ?",
+      "Quelle tenue aimerais-tu me voir porter plus souvent ?",
+      "Quel genre de rapprochement préfères-tu entre nous ?",
+      "Préfères-tu les bisous spontanés ou les longs moments de tendresse ?",
+      "Quel est le geste de ma part qui te fait le plus craquer ?",
+      "Y a-t-il quelque chose de nouveau que tu aimerais essayer avec moi ?",
+      "Quel est ton souvenir le plus romantique ou intime avec moi ?",
+      "Qu'est-ce qui te donne le plus envie de te rapprocher de moi ?"]],
+    ["😒", "Jalousie et situations délicates", [
+      "Est-ce que tu es facilement jaloux ?",
+      "Quelle situation pourrait te rendre jaloux ?",
+      "Est-ce que tu serais à l'aise si je partais en vacances sans toi ?",
+      "Est-ce que tu pourrais pardonner un mensonge important ?",
+      "Quelle est ta limite à ne jamais dépasser dans un couple ?",
+      "Est-ce que tu penses qu'on doit tout se raconter ?",
+      "Que ferais-tu si une personne draguait ouvertement ton/ta partenaire ?",
+      "Est-ce que tu as déjà comparé notre relation à celle d'un autre couple ?",
+      "Quelle situation pourrait te faire perdre confiance en moi ?",
+      "Pour toi, qu'est-ce qui constitue une trahison ?"]],
+    ["💍", "Notre avenir", [
+      "Est-ce que tu arrives à t'imaginer vivre avec moi ?",
+      "Comment imagines-tu notre vie dans cinq ans ?",
+      "Qu'aimerais-tu absolument vivre avec moi ?",
+      "Est-ce que tu aimerais te marier un jour ?",
+      "Aimerais-tu avoir des enfants ?",
+      "Quel genre de maison aimerais-tu construire avec moi ?",
+      "Quelle place souhaites-tu donner à notre couple dans ta vie future ?",
+      "Quelle est la chose qui pourrait compliquer notre avenir ensemble ?",
+      "Quel rêve aimerais-tu réaliser avant tout ?",
+      "Qu'est-ce que tu espères ne jamais voir changer entre nous ?"]],
+    ["🌙", "Questions qui font réfléchir", [
+      "Penses-tu que l'amour suffit pour faire durer une relation ?",
+      "Est-ce que tu crois au fait de rencontrer la bonne personne au bon moment ?",
+      "Quelle est ta plus grande insécurité dans une relation ?",
+      "Est-ce que tu trouves facile de parler de tes émotions ?",
+      "Quelle partie de ta personnalité aimerais-tu que je comprenne mieux ?",
+      "Qu'est-ce que tu as appris sur toi depuis que nous sommes ensemble ?",
+      "Quelle est la chose que tu ne voudrais jamais sacrifier par amour ?",
+      "Est-ce que tu penses que nous nous complétons ou que nous nous ressemblons ?",
+      "Selon toi, qu'est-ce qui pourrait nous rendre encore plus forts ?",
+      "Quelle question as-tu toujours voulu me poser sans oser le faire ?"]],
+    ["🎯", "Les questions vraiment audacieuses", [
+      "As-tu déjà eu un doute sur notre relation ?",
+      "Y a-t-il quelque chose que tu regrettes de m'avoir dit ?",
+      "Quelle est la chose que tu aimerais que je comprenne sans avoir à te l'expliquer ?",
+      "As-tu déjà eu peur de ne pas être à la hauteur pour moi ?",
+      "Quelle est la chose que tu trouves difficile chez moi ?",
+      "Si tu pouvais changer une seule chose dans notre relation, laquelle serait-ce ?",
+      "Y a-t-il une question dont tu redoutes ma réponse ?",
+      "Est-ce que tu as déjà gardé une pensée pour toi par peur de ma réaction ?",
+      "Quelle est la chose que tu aimerais que nous osions davantage ?",
+      "Si tu devais me dire une chose totalement honnête, sans avoir peur de me vexer, que me dirais-tu ?"]]
+  ];
+  const FINAL = "J'espère que ces petites questions t'auront permis de réfléchir, de sourire et peut-être même de découvrir de nouvelles choses sur nous. Il y a encore tellement de choses à apprendre l'un sur l'autre. ❤️";
+  const QS = [];
+  CATS.forEach((c, ci) => c[2].forEach(q => QS.push({ ci, q })));
+  const N = QS.length;
+  let run = 0, root;
+  let notes = load("qs-notes-v1", {}); if (!notes || typeof notes !== "object") notes = {};
+
+  function start() {
+    const g = { order: shuffle(QS.map((_, i) => i)), pos: 0, st: new Array(N).fill(null), back: false };
+    view(g);
+  }
+
+  function view(g) {
+    root.innerHTML = "";
+    toTop();
+    const qi = g.order[g.pos], q = QS[qi], c = CATS[q.ci];
+    const head = h("div");
+    head.innerHTML = `<p class="av-kick">Case 19</p><h3 class="av-title" style="font-size:34px;margin-bottom:2px">Nos questions sans filtre ❤️</h3><div class="av-count"></div><div class="av-bar"><i></i></div>`;
+    head.querySelector(".av-count").textContent = "Question " + (g.pos + 1) + " sur " + N;
+    const bar = head.querySelector(".av-bar i");
+    const stage = h("div", "qs-stage");
+    const stars = h("div", "qs-stars"); stars.setAttribute("aria-hidden", "true");
+    for (let i = 0; i < 14; i++) { const s = h("span", "", i % 3 ? "✦" : "♥"); s.style.left = (Math.random() * 96) + "%"; s.style.top = (Math.random() * 96) + "%"; s.style.animationDelay = (Math.random() * 3) + "s"; stars.appendChild(s); }
+    const card = h("div", "qs-card" + (g.back ? " back" : ""));
+    const pill = h("span", "qs-pill"); pill.textContent = c[0] + " " + c[1];
+    const qt = h("p", "qs-q" + (q.q.length > 70 ? " long" : "")); qt.textContent = q.q;
+    const hint = h("p", "qs-hint", "Prends le temps d'y réfléchir. Il n'y a pas de bonne réponse.");
+    const ta = h("textarea", "qs-ans"); ta.placeholder = "Écris ta réponse ici…"; ta.rows = 3; ta.maxLength = 1500; ta.setAttribute("aria-label", "Ta réponse");
+    ta.value = notes[qi] || "";
+    ta.addEventListener("input", () => { notes[qi] = ta.value; store("qs-notes-v1", notes); });
+    card.append(pill, qt, ta, hint);
+    stage.append(stars, card);
+    const prev = h("button", "av-btn ghost", "← Précédente"); prev.type = "button"; prev.disabled = g.pos === 0;
+    const skip = h("button", "av-btn ghost", "Passer cette question"); skip.type = "button";
+    const next = h("button", "av-btn main", g.pos === N - 1 ? "Voir le bilan" : "Question suivante →"); next.type = "button";
+    const nav = h("div", "qs-nav"); nav.append(prev, skip, next);
+    root.append(head, stage, nav);
+    requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.width = (g.pos / N * 100) + "%"; }));
+    const go = d => { g.back = d < 0; g.pos += d; if (g.pos >= N) final(g); else view(g); };
+    prev.addEventListener("click", () => go(-1));
+    next.addEventListener("click", () => { g.st[qi] = "seen"; go(1); });
+    skip.addEventListener("click", () => { if (g.st[qi] !== "seen") g.st[qi] = "skip"; go(1); });
+  }
+
+  function final(g) {
+    const id = run;
+    root.innerHTML = "";
+    toTop();
+    const seenN = g.st.filter(s => s === "seen").length, skipN = g.st.filter(s => s === "skip").length;
+    root.appendChild(h("p", "av-kick", "Bilan"));
+    const t = h("h3", "av-title"); t.textContent = "Nos questions sans filtre ❤️"; root.appendChild(t);
+    const sub = h("p", "av-note"); sub.textContent = sel(seenN, "question parcourue", "questions parcourues") + (skipN ? " · " + sel(skipN, "passée", "passées") : "") + " sur " + N + ". Tu peux en reparler tous les deux quand tu veux."; root.appendChild(sub);
+    const sum = h("div", "qs-sum");
+    CATS.forEach((c, ci) => {
+      const ids = QS.map((q, i) => (q.ci === ci ? i : -1)).filter(i => i >= 0);
+      const k = ids.filter(i => g.st[i] === "seen").length, s = ids.filter(i => g.st[i] === "skip").length;
+      const row = h("div", "qs-row");
+      row.innerHTML = `<b></b><span></span><div class="bar"><i style="width:${k / ids.length * 100}%"></i></div>`;
+      row.querySelector("b").textContent = c[0] + " " + c[1];
+      row.querySelector("span").textContent = k + "/" + ids.length + " parcourues" + (s ? " · " + s + " passée" + (s > 1 ? "s" : "") : "");
+      sum.appendChild(row);
+    });
+    root.appendChild(sum);
+    const f = h("div", "av-final"); f.appendChild(h("p")); f.firstChild.textContent = FINAL; root.appendChild(f);
+    const acts = h("div", "av-acts"), again = h("button", "av-btn main", "Recommencer"); again.type = "button";
+    const back = h("button", "av-btn ghost", "← Revoir les questions"); back.type = "button";
+    again.addEventListener("click", start);
+    back.addEventListener("click", () => { g.pos = N - 1; g.back = true; view(g); });
+    acts.append(back, again); root.appendChild(acts);
+    setTimeout(() => { if (id !== run) return; const r = f.getBoundingClientRect(); burst(r.left + r.width * 0.25, r.top + 20, 18); burst(r.left + r.width * 0.75, r.top + 20, 18); }, 250);
+  }
+
+  window.showQuestions = function () {
+    run++;
+    root = window.avMount("qs");
+    root.appendChild(h("p", "av-kick", "Case 19"));
+    root.appendChild(h("div", "av-icons", "<span aria-hidden='true'>🌙</span><span aria-hidden='true'>❤️</span><span aria-hidden='true'>✨</span>"));
+    const t = h("h3", "av-title"); t.textContent = "Nos questions sans filtre ❤️"; root.appendChild(t);
+    root.appendChild(h("p", "av-text", N + " questions pour mieux se connaître, rire un peu, parler de nous et peut-être se dire des choses qu'on ne s'est jamais dites. Joue à ton rythme : il n'y a ni bonne ni mauvaise réponse, et tu peux répondre à voix haute ou dans ta tête."));
+    const go = h("button", "av-btn main", "Commencer"); go.type = "button"; go.addEventListener("click", start);
+    const acts = h("div", "av-acts"); acts.appendChild(go); root.appendChild(acts);
+  };
+})();
+
+
+/* =====================================================
+   CASE 21 : DEVINE MES RÉPONSES ❤️
+   35 questions : il écrit ce qu'il pense que je répondrais, je révèle ma vraie réponse,
+   puis il se note : 1 point (exact), 0,5 (proche) ou 0 (complètement différent).
+   ➜ Tes vraies réponses se saisissent DANS le jeu (bouton « Mes réponses », réservé à toi) :
+     elles sont gardées sur l'appareil. Tu peux aussi les écrire à la place des "" ci-dessous.
+     Une réponse vide n'est pas comptée dans le score.
+===================================================== */
+(function () {
+  "use strict";
+  const { h, toTop, burst, sel } = window.AV;
+  const DATA = [
+    ["🌸 Mes goûts et mes préférences", [
+      ["Si je devais manger un seul plat pendant une semaine, lequel choisirais-je ?", ""],
+      ["Quelle serait ma destination de voyage idéale ?", ""],
+      ["Quelle est la chose que je préfère faire pendant mon temps libre ?", ""],
+      ["Quel genre de film ou de série pourrais-je regarder pendant des heures ?", ""],
+      ["Quelle chanson pourrais-je écouter en boucle sans me lasser ?", ""],
+      ["Quel petit plaisir me met instantanément de bonne humeur ?", ""],
+      ["Entre une journée à la mer, une journée shopping ou une journée cocooning, que choisirais-je ?", ""]]],
+    ["💗 Ma personnalité", [
+      ["Quelle est la chose qui m'énerve le plus facilement ?", ""],
+      ["Quelle est ma plus grande qualité selon moi ?", ""],
+      ["Quelle est ma plus grosse manie ?", ""],
+      ["Est-ce que je préfère avoir raison ou éviter les conflits ?", ""],
+      ["Quel petit défaut est-ce que je reconnais volontiers avoir ?", ""],
+      ["Suis-je plutôt quelqu'un qui réfléchit trop ou qui agit spontanément ?", ""],
+      ["Qu'est-ce qui me fait le plus rire ?", ""]]],
+    ["✨ Mes envies et mes rêves", [
+      ["Quel métier ferais-je si l'argent n'était pas un problème ?", ""],
+      ["Quel pays aimerais-je absolument visiter ?", ""],
+      ["Quel est le projet que j'aimerais réaliser dans les prochaines années ?", ""],
+      ["Si je pouvais apprendre instantanément une nouvelle compétence, laquelle choisirais-je ?", ""],
+      ["Préférerais-je vivre près de la mer, à la campagne ou en ville ?", ""],
+      ["Quelle expérience aimerais-je absolument vivre au moins une fois dans ma vie ?", ""]]],
+    ["🧸 Mes petites habitudes et mes réactions", [
+      ["Quelle boisson est-ce que je prends le plus souvent le matin ?", ""],
+      ["Qu'est-ce que je fais lorsque je m'ennuie ?", ""],
+      ["Quel est mon moment préféré de la journée ?", ""],
+      ["Entre dormir une heure de plus ou prendre un bon petit-déjeuner, que choisirais-je ?", ""],
+      ["Quelle est la chose que je reporte toujours au lendemain ?", ""]]],
+    ["❤️ Nous deux", [
+      ["Quelle est la première chose que j'ai remarquée chez toi ?", ""],
+      ["Quelle chanson me fait penser à nous deux ?", ""],
+      ["Quel genre de rendez-vous me ferait le plus plaisir ?", ""],
+      ["Quelle petite attention de ta part me touche le plus ?", ""],
+      ["Si je pouvais revivre une journée passée ensemble, laquelle choisirais-je ?", ""],
+      ["Quel plat aimerais-je que nous cuisinions ensemble ?", ""],
+      ["Qu'est-ce que je préfère chez toi ?", ""],
+      ["Quel surnom que tu me donnes me fait le plus sourire ?", ""],
+      ["Quel serait mon week-end parfait avec toi ?", ""],
+      ["Si je devais choisir un mot pour décrire ce que je ressens quand je suis avec toi, lequel serait-ce ?", ""]]]
+  ];
+  /* Paliers (score sur 35) : [score maximum, message] */
+  const TIERS = [
+    [10, "Tu as encore quelques secrets à découvrir sur moi ! 😉"],
+    [20, "Tu commences à bien me connaître. 😊"],
+    [28, "Tu connais très bien ta chérie ! ❤️"],
+    [35, "Tu es presque dans ma tête ! 🔮❤️"]
+  ];
+
+  const BASE = DATA.flatMap(([c, l]) => l.map(([q, r]) => ({ c, q, r: r.trim() }))), N = BASE.length;
+  const KEY = "advent-devine-v1";
+  const saved = () => { const s = load(KEY, []); return Array.isArray(s) ? s : []; };
+  let QS = BASE;
+  const build = () => { const s = saved(); QS = BASE.map((b, i) => ({ c: b.c, q: b.q, r: ((s[i] || "") + "").trim() || b.r })); return QS.filter(x => x.r).length; };
+  const fmt = n => String(n).replace(".", ",");
+  const btn = (t, c) => { const b = h("button", "av-btn " + c, t); b.type = "button"; return b; };
+  let run = 0, root;
+
+  function start() { build(); view({ pos: 0, a: [], p: [] }); }
+
+  /* Écran réservé à elle : saisie de ses vraies réponses */
+  function setup() {
+    const s = saved(); toTop(); root.innerHTML = "";
+    root.appendChild(h("p", "av-kick", "Case 21 · réservé à toi 🤫"));
+    const t = h("h3", "av-title"); t.textContent = "Mes vraies réponses"; root.appendChild(t);
+    root.appendChild(h("p", "av-note", "Écris ici ce que tu répondrais vraiment. Ton copain ne doit pas regarder ! Tout est enregistré automatiquement sur cet appareil. Tu peux laisser des questions vides (elles ne seront pas comptées)."));
+    const cnt = h("p", "av-count"), upd = () => { cnt.textContent = s.filter(x => (x || "").trim()).length + " / " + N + " réponses saisies"; };
+    root.appendChild(cnt);
+    let cur = "";
+    BASE.forEach((b, i) => {
+      if (b.c !== cur) { cur = b.c; const c = h("div", "dr-sec"); c.textContent = cur; root.appendChild(c); }
+      const lab = h("label", "dr-lab"), ta = h("textarea", "dr-in");
+      lab.textContent = (i + 1) + ". " + b.q; ta.rows = 2; ta.maxLength = 300; ta.value = s[i] || "";
+      ta.placeholder = "Ta vraie réponse…";
+      ta.addEventListener("input", () => { s[i] = ta.value; store(KEY, s); upd(); });
+      lab.appendChild(ta); root.appendChild(lab);
+    });
+    upd();
+    const acts = h("div", "av-acts"), done = btn("Terminé ✅", "main"), clr = btn("Tout effacer", "ghost");
+    done.addEventListener("click", () => window.showDevineReponses());
+    clr.addEventListener("click", () => { if (confirm("Effacer toutes tes réponses ?")) { store(KEY, []); setup(); } });
+    acts.append(done, clr); root.appendChild(acts);
+  }
+
+  function view(g) {
+    root.innerHTML = "";
+    toTop();
+    const q = QS[g.pos];
+    const head = h("div", "", `<p class="av-kick">Case 21</p><div class="av-count">Question ${g.pos + 1} sur ${N}</div><div class="av-bar"><i></i></div>`);
+    const cat = h("span", "av-cat"), qt = h("h3", "dr-q"), ta = h("textarea", "dr-in"), res = h("div"), sc = h("div", "dr-sc");
+    cat.textContent = q.c; qt.textContent = q.q;
+    ta.rows = 2; ta.maxLength = 300; ta.placeholder = "Ce que je répondrais, d'après toi…"; ta.setAttribute("aria-label", "Ta proposition");
+    res.hidden = sc.hidden = true; res.setAttribute("role", "status");
+    const ok = btn("Valider ma proposition", "main"), next = btn(g.pos === N - 1 ? "Voir mon résultat" : "Question suivante →", "main");
+    ok.disabled = true; next.hidden = true;
+    const acts = h("div", "av-acts"), wrap = h("div", "dr-wrap");
+    acts.append(ok, next); wrap.append(cat, qt, ta, res, sc); root.append(head, wrap, acts);
+    const bar = head.querySelector(".av-bar i");
+    requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.width = (g.pos / N * 100) + "%"; }));
+    ta.addEventListener("input", () => { ok.disabled = !ta.value.trim(); });
+    ok.addEventListener("click", () => {
+      g.a[g.pos] = ta.value.trim(); ta.disabled = true; ok.hidden = res.hidden = false;
+      ok.hidden = true; res.className = "dr-res tbd"; res.innerHTML = "";
+      if (!q.r) {
+        res.append(h("b", "", "Ma réponse reste à compléter 😉"), h("p", "", "Cette question n'est pas comptée dans ton score."));
+        g.p[g.pos] = null; next.hidden = false; return;
+      }
+      const p = h("p"); p.textContent = q.r; res.append(h("b", "", "Ma vraie réponse :"), p);
+      sc.hidden = false; sc.appendChild(h("p", "av-note", "Alors, tu t'es approché ? Donne-toi tes points (ta chérie peut t'aider 😉) :"));
+      [["✅ Exact · 1", 1], ["🤏 Proche · 0,5", .5], ["❌ Différent · 0", 0]].forEach(([t, v]) => {
+        const b = btn(t, "ghost");
+        b.addEventListener("click", () => {
+          g.p[g.pos] = v; next.hidden = false;
+          sc.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
+          if (v === 1) { const r = b.getBoundingClientRect(); burst(r.left + r.width / 2, r.top, 14); }
+        });
+        sc.appendChild(b);
+      });
+      res.scrollIntoView && res.scrollIntoView({ block: "nearest" });
+    });
+    next.addEventListener("click", () => { g.pos++; if (g.pos >= N) result(g); else view(g); });
+  }
+
+  function result(g) {
+    const id = run;
+    root.innerHTML = "";
+    toTop();
+    const cnt = g.p.filter(v => v !== null).length, tot = g.p.reduce((a, v) => a + (v || 0), 0);
+    const ex = g.p.filter(v => v === 1).length, pr = g.p.filter(v => v === .5).length, s35 = cnt ? tot / cnt * N : 0;
+    root.appendChild(h("p", "av-kick", "Ton résultat"));
+    const t = h("h3", "av-title"); t.textContent = "Devine mes réponses ❤️"; root.appendChild(t);
+    if (!cnt) root.appendChild(h("p", "av-text", "Mes vraies réponses ne sont pas encore renseignées, donc je ne peux pas calculer ton score. Reviens bientôt ! 😉"));
+    else {
+      root.appendChild(h("div", "dr-stats", `<div class="dr-stat"><b>${fmt(tot)}/${cnt}</b><span>Score</span></div><div class="dr-stat"><b>${ex}</b><span>Exactes</span></div><div class="dr-stat"><b>${pr}</b><span>Proches</span></div>`));
+      const v = h("p", "dr-verdict"); v.textContent = TIERS.find(x => s35 <= x[0])[1]; root.appendChild(v);
+      if (cnt < N) root.appendChild(h("p", "av-note", sel(N - cnt, "question n'est pas encore renseignée et n'est donc pas comptée", "questions ne sont pas encore renseignées et ne sont donc pas comptées") + "."));
+    }
+    const rec = h("div", "dr-recap");
+    QS.forEach((q, i) => {
+      const p = g.p[i], it = h("div", "dr-item" + (p === 1 ? " ok" : p === 0 ? " ko" : p === .5 ? " mid" : "")), b = h("span"), s = h("small");
+      b.textContent = (p === null ? "• " : p === 1 ? "✅ " : p === .5 ? "🤏 " : "❌ ") + q.q;
+      s.textContent = "Ta réponse : " + g.a[i] + " · ma réponse : " + (q.r || "à compléter") + (p === null ? "" : " · " + fmt(p) + " pt");
+      it.append(b, s); rec.appendChild(it);
+    });
+    const acts = h("div", "av-acts"), again = btn("Recommencer le jeu", "main");
+    again.addEventListener("click", start); acts.appendChild(again); root.append(rec, acts);
+    if (cnt && s35 > 20) setTimeout(() => { if (id !== run) return; burst(window.innerWidth * 0.3, window.innerHeight * 0.3, 18); burst(window.innerWidth * 0.7, window.innerHeight * 0.3, 18); }, 250);
+  }
+
+  window.showDevineReponses = function () {
+    run++;
+    root = window.avMount("dr");
+    root.appendChild(h("p", "av-kick", "Case 21"));
+    root.appendChild(h("div", "av-icons", "<span aria-hidden='true'>🤔</span><span aria-hidden='true'>❤️</span><span aria-hidden='true'>🔮</span>"));
+    const t = h("h3", "av-title"); t.textContent = "Devine mes réponses ❤️"; root.appendChild(t);
+    root.appendChild(h("p", "av-text", "Pense comme si tu étais dans ma tête ! " + N + " questions : écris ce que tu penses que j'aurais répondu, puis je te dévoile ma vraie réponse. Ensuite, on découvre si tu me connais aussi bien que tu le crois…"));
+    root.appendChild(h("p", "av-note", "1 point : réponse exacte · 0,5 point : réponse proche · 0 point : complètement différent."));
+    const n = build();
+    root.appendChild(h("p", "av-note", n ? "Mes réponses enregistrées : " + n + " / " + N + "." : "Je n'ai pas encore saisi mes réponses : clique d'abord sur « Mes réponses » (réservé à moi)."));
+    const go = btn("C'est parti !", "main"), me = btn("✏️ Mes réponses (réservé à elle)", "ghost"), acts = h("div", "av-acts");
+    go.disabled = !n; go.addEventListener("click", start); me.addEventListener("click", setup); acts.append(go, me); root.appendChild(acts);
+  };
+})();
+
+
+/* =====================================================
+   CASE 20 : QUEL GENRE DE COUPLE SOMMES-NOUS ? ❤️
+   Chaque réponse = [texte, profil, (deuxième profil facultatif)] et rapporte 1 point par profil.
+   Profils : A aventuriers, F fusionnels, R complices rigolos, M romantiques, G gourmands, V rêveurs ambitieux.
+===================================================== */
+(function () {
+  "use strict";
+  const { h, toTop, burst, reduce, sel } = window.AV;
+  const PROFILS = {
+    C: { e: "🤝", t: "Le couple complice et inséparable", s: "complice", bg: "linear-gradient(150deg,#E9A23B,#C9552F)", d: "Vous êtes aussi bien amoureux qu'amis. Vous adorez rire, vous taquiner et partager les petites choses du quotidien. Votre force, c'est votre complicité naturelle.", p: "", c: [] },
+    K: { e: "🧸", t: "Le couple cocooning", s: "cocooning", bg: "linear-gradient(150deg,#E58C99,#B5313F)", d: "Votre bonheur se trouve dans les choses simples. Un film, des câlins, une soirée tranquille et vous êtes heureux. Votre petit monde à deux vous suffit.", p: "", c: [] },
+    A: { e: "🌍", t: "Le couple aventurier", s: "aventurier", bg: "linear-gradient(150deg,#D9704A,#B5313F)", d: "Vous aimez découvrir, essayer de nouvelles choses et créer des souvenirs. Vous avez toujours une prochaine activité ou une nouvelle aventure à imaginer.", p: "", c: [] },
+    R: { e: "🌹", t: "Le couple romantique", s: "romantique", bg: "linear-gradient(150deg,#C7506A,#8E2230)", d: "Les petites attentions, les gestes tendres et les moments à deux occupent une place importante. Vous aimez vous montrer que vous comptez l'un pour l'autre.", p: "", c: [] },
+    S: { e: "🎉", t: "Le couple spontané et un peu fou", s: "spontané et un peu fou", bg: "linear-gradient(150deg,#D6567A,#9B2B4F)", d: "Vous aimez l'imprévu, les délires et les idées de dernière minute. Avec vous, il ne faut pas forcément de programme pour passer une bonne journée !", p: "", c: [] },
+    F: { e: "💞", t: "Le couple fusionnel et complémentaire", s: "fusionnel et complémentaire", bg: "linear-gradient(150deg,#8A6FB5,#B5313F)", d: "Vous aimez partager votre temps, vos envies et vos projets. Vous formez une équipe dans laquelle chacun apporte quelque chose à l'autre.", p: "", c: [] }
+  };
+  const KEYS = Object.keys(PROFILS);
+  const QS = [
+    ["Qui de nous deux est le plus câlin au quotidien ?", [["Moi, sans hésiter", "K"], ["Toi, c'est évident", "R"], ["Les deux autant l'un que l'autre", "F"], ["Ça dépend de la journée", "C"]]],
+    ["Qui est le plus susceptible de proposer une sortie improvisée ?", [["Moi, toujours une idée en tête", "S"], ["Toi, tu as toujours une idée", "A"], ["Les deux, on se suit tout de suite", "C"], ["Aucun des deux, on préfère rester tranquilles", "K"]]],
+    ["Qui met le plus de temps à se préparer avant un rendez-vous ?", [["Moi, je veux être à mon avantage", "R"], ["Toi, il faut du temps", "K"], ["On se prépare ensemble en rigolant", "C"], ["Peu importe, on part comme on est", "S"]]],
+    ["Qui est le plus souvent en retard ?", [["Moi, le temps file trop vite", "S"], ["Toi, jamais à l'heure", "C"], ["Les deux, on arrive en retard ensemble", "F"], ["Aucun des deux, on est ponctuels", "A"]]],
+    ["Qui est le plus susceptible de s'endormir devant un film ?", [["Moi, dès le générique", "K"], ["Toi, au bout de dix minutes", "C"], ["Les deux, on finit blottis l'un contre l'autre", "F", "R"], ["Aucun, on regarde jusqu'au bout", "A"]]],
+    ["Quel est notre moment préféré de la journée lorsque nous sommes ensemble ?", [["Le matin, au réveil", "K"], ["Les repas partagés", "C"], ["Les balades et les sorties", "A"], ["Le soir, blottis l'un contre l'autre", "R", "F"]]],
+    ["Sommes-nous plutôt du genre à tout planifier ou à improviser au dernier moment ?", [["Tout planifier", "F"], ["Improviser au dernier moment", "S"], ["Un peu des deux", "C"], ["Prévoir une base et se laisser surprendre", "A"]]],
+    ["Qui de nous deux fait le plus rire l'autre ?", [["Moi, c'est moi le clown", "S"], ["Toi, tu me fais pleurer de rire", "C"], ["Nous deux, on forme un vrai duo", "C", "F"], ["Personne en particulier, on rit pour rien", "S"]]],
+    ["Qui est le plus susceptible de faire une blague au mauvais moment ?", [["Moi, c'est plus fort que moi", "S"], ["Toi, tu choisis toujours le pire moment", "C"], ["Nous deux, au pire moment possible", "S", "C"], ["Aucun des deux, on reste sérieux", "R"]]],
+    ["Avons-nous davantage besoin de parler ou simplement d'être ensemble pour passer un bon moment ?", [["Parler pendant des heures", "F"], ["Simplement être ensemble, même en silence", "K"], ["Rire ensemble avant tout", "C"], ["Faire des activités ensemble", "A"]]],
+    ["Qui connaît le mieux les petites habitudes de l'autre ?", [["Moi, je te connais par cœur", "F"], ["Toi, tu me connais par cœur", "R"], ["Les deux, on se lit comme un livre ouvert", "F", "C"], ["On se découvre encore tous les jours", "A"]]],
+    ["Quelle est la chose que nous faisons ensemble et qui nous ressemble le plus ?", [["Nos fous rires", "C"], ["Nos soirées tranquilles", "K"], ["Nos découvertes et nos sorties", "A"], ["Nos petites attentions", "R"]]],
+    ["Sommes-nous plutôt un couple qui se taquine constamment ou qui se fait beaucoup de compliments ?", [["Qui se taquine constamment", "C", "S"], ["Qui se fait beaucoup de compliments", "R"], ["Les deux, selon l'humeur", "F"], ["Qui se montre son affection par des gestes", "K", "R"]]],
+    ["Préférerions-nous partir en voyage sur un coup de tête ou organiser chaque détail ?", [["Partir sur un coup de tête", "S", "A"], ["Organiser chaque détail", "F"], ["Choisir la destination et improviser le reste", "A"], ["Faire un petit voyage près de chez nous", "K"]]],
+    ["Sommes-nous plutôt soirée tranquille à la maison ou sortie jusqu'au bout de la nuit ?", [["Soirée tranquille à la maison", "K"], ["Sortie jusqu'au bout de la nuit", "S"], ["Un bon restaurant puis retour au calme", "R"], ["Une soirée jeux pleine de fous rires", "C"]]],
+    ["Quelle activité nouvelle aimerions-nous le plus essayer ensemble ?", [["Une activité sportive en plein air", "A"], ["Un atelier créatif ou de cuisine", "F", "C"], ["Une activité insolite et un peu folle", "S"], ["Une activité détente, comme un spa", "R", "K"]]],
+    ["Préférerions-nous découvrir le monde à deux ou construire notre petit cocon ?", [["Découvrir le monde à deux", "A"], ["Construire notre petit cocon", "K"], ["Les deux : explorer puis rentrer au nid", "F"], ["Vivre au jour le jour, sans choisir", "S"]]],
+    ["Si nous avions un week-end entièrement libre, que choisirions-nous de faire ?", [["Partir à l'aventure", "A"], ["Rester sous le plaid à buller", "K"], ["Un week-end romantique rien que tous les deux", "R"], ["Décider au dernier moment, selon l'envie", "S"]]],
+    ["Sommes-nous plutôt du genre à collectionner les souvenirs ou à profiter de l'instant présent ?", [["Collectionner les souvenirs", "R"], ["Profiter de l'instant présent", "S"], ["Les deux à la fois", "F"], ["Prendre plein de photos pour en rire plus tard", "C"]]],
+    ["Qui de nous deux exprime le plus facilement ses sentiments ?", [["Moi, je dis tout", "R"], ["Toi, tu le dis facilement", "K"], ["Nous deux, on se dit tout", "F"], ["On le montre plus qu'on ne le dit", "C"]]],
+    ["Qui est le plus susceptible de préparer une surprise à l'autre ?", [["Moi, j'adore faire des surprises", "R"], ["Toi, tu me gâtes", "K"], ["Nous deux, chacun son tour", "F"], ["Nos surprises sont toujours spontanées", "S"]]],
+    ["Sommes-nous plutôt démonstratifs en public ou réservés sur notre affection ?", [["Démonstratifs, on s'en fiche du regard des autres", "S", "R"], ["Réservés, on garde ça pour nous", "K"], ["Un petit geste discret suffit", "F"], ["Ça dépend de l'endroit et de l'humeur", "C"]]],
+    ["Qu'est-ce qui nous rapproche le plus : les discussions, les fous rires, les activités ou les moments tendres ?", [["Les discussions", "F"], ["Les fous rires", "C"], ["Les activités", "A"], ["Les moments tendres", "R", "K"]]],
+    ["Quelle est la chose que nous ne voudrions jamais perdre dans notre relation ?", [["Notre complicité", "C"], ["Notre tendresse", "R", "K"], ["Notre envie de découvrir", "A"], ["Notre esprit d'équipe", "F"]]],
+    ["Si nous devions décrire notre couple en trois mots, lesquels choisirions-nous ?", [["Complices, rieurs, inséparables", "C"], ["Tendres, doux, cocooning", "K"], ["Fous, spontanés, aventuriers", "S", "A"], ["Amoureux, soudés, complémentaires", "R", "F"]]]
+  ];
+  const QCAT = ["Notre quotidien à deux", "Notre complicité", "Nos envies et nos aventures", "Notre façon de nous aimer"];
+  const QCI = [0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3];
+  const N = QS.length;
+  const FINAL = "Peu importe le type de couple que nous sommes, le plus important reste que nous écrivons notre histoire à notre façon. Et j'espère qu'il nous reste encore plein de belles aventures à vivre ensemble. ❤️";
+  let run = 0, root;
+
+  function start() { view({ pos: 0, ans: new Array(N).fill(null), back: false }); }
+
+  function view(g) {
+    root.innerHTML = "";
+    toTop();
+    const q = QS[g.pos];
+    const head = h("div");
+    head.innerHTML = `<p class="av-kick">Case 20</p><div class="av-count"></div><div class="av-bar"><i></i></div>`;
+    head.querySelector(".av-count").textContent = "Question " + (g.pos + 1) + " sur " + N;
+    const bar = head.querySelector(".av-bar i");
+    const wrap = h("div", "qc-wrap");
+    const cat = h("p", "av-kick"); cat.textContent = (QCI[g.pos] + 1) + ". " + QCAT[QCI[g.pos]];
+    const qt = h("h3", "qc-q"); qt.textContent = q[0];
+    const ans = h("div", "qc-ans"); ans.setAttribute("role", "group"); ans.setAttribute("aria-label", "Réponses possibles");
+    const prev = h("button", "av-btn ghost", "← Précédente"); prev.type = "button"; prev.disabled = g.pos === 0;
+    let locked = false;
+    const btns = q[1].map((a, i) => {
+      const b = h("button", "qc-a" + (g.ans[g.pos] === i ? " sel" : ""), `<i>${"ABCD"[i]}</i><span></span>`); b.type = "button";
+      b.querySelector("span").textContent = a[0]; b.setAttribute("aria-pressed", String(g.ans[g.pos] === i));
+      b.addEventListener("click", () => {
+        if (locked) return; locked = true; g.ans[g.pos] = i;
+        btns.forEach(x => { x.classList.toggle("sel", x === b); x.classList.toggle("off", x !== b); x.setAttribute("aria-pressed", String(x === b)); });
+        const r = b.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, 7);
+        setTimeout(() => { g.back = false; g.pos++; if (g.pos >= N) result(g); else view(g); }, reduce ? 150 : 750);
+      });
+      ans.appendChild(b); return b;
+    });
+    prev.addEventListener("click", () => { if (g.pos > 0) { g.pos--; view(g); } });
+    wrap.append(cat, qt, ans);
+    const acts = h("div", "av-acts"); acts.appendChild(prev);
+    root.append(head, wrap, acts);
+    requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.width = (g.pos / N * 100) + "%"; }));
+  }
+
+  function result(g) {
+    const id = run;
+    root.innerHTML = "";
+    toTop();
+    const pts = {}; KEYS.forEach(k => { pts[k] = 0; });
+    g.ans.forEach((ai, qi) => { const a = QS[qi][1][ai]; for (let i = 1; i < a.length; i++) pts[a[i]]++; });
+    const max = Math.max(...KEYS.map(k => pts[k])), top = KEYS.filter(k => pts[k] === max);
+    root.appendChild(h("p", "av-kick", "Notre résultat"));
+    const card = h("div", "qc-prof"); card.style.background = top.length === 1 ? PROFILS[top[0]].bg : `linear-gradient(150deg, ${top.slice(0, 3).map(k => PROFILS[k].bg.match(/#[0-9A-Fa-f]{6}/)[0]).join(",")})`;
+    const ill = h("div", "qc-ill"); ill.textContent = top.map(k => PROFILS[k].e).join(" "); ill.style.fontSize = top.length > 2 ? "34px" : top.length > 1 ? "46px" : "64px"; ill.setAttribute("aria-hidden", "true");
+    const t = h("h3", "qc-pt");
+    t.textContent = top.length === 1 ? PROFILS[top[0]].t : "Un couple " + top.map(k => PROFILS[k].s).join(" et ");
+    card.append(ill, t);
+    if (top.length > 1) card.appendChild(h("p", "qc-pd", "Un résultat combiné : vous êtes un peu de tout cela à la fois, et c'est ce qui vous rend uniques !"));
+    top.forEach(k => {
+      const d = h("p", "qc-pd"); d.textContent = (top.length > 1 ? PROFILS[k].e + " " : "") + PROFILS[k].d + " " + PROFILS[k].p; card.appendChild(d);
+    });
+    const ul = h("ul", "qc-traits"); top.forEach(k => PROFILS[k].c.slice(0, top.length > 1 ? 2 : 3).forEach(x => { const li = h("li"); li.textContent = x; ul.appendChild(li); })); card.appendChild(ul);
+    root.appendChild(card);
+    const more = h("div", "qc-more");
+    KEYS.slice().sort((a, b) => pts[b] - pts[a]).forEach(k => {
+      const r = h("div", "qc-row"); r.innerHTML = `<span></span><span class="t"><i style="width:0"></i></span><span></span>`;
+      r.children[0].textContent = PROFILS[k].e + " " + PROFILS[k].t; r.children[2].textContent = pts[k]; r.dataset.w = (pts[k] / max * 100); more.appendChild(r);
+    });
+    root.appendChild(more);
+    requestAnimationFrame(() => requestAnimationFrame(() => more.querySelectorAll(".qc-row").forEach(r => { r.querySelector("i").style.width = r.dataset.w + "%"; })));
+    const f = h("div", "av-final"); f.appendChild(h("p")); f.firstChild.textContent = FINAL; root.appendChild(f);
+    const acts = h("div", "av-acts"), again = h("button", "av-btn main", "Recommencer le quiz"); again.type = "button"; again.addEventListener("click", start);
+    acts.appendChild(again); root.appendChild(acts);
+    setTimeout(() => { if (id !== run) return; const r = card.getBoundingClientRect(); burst(r.left + r.width * 0.25, r.top + 40, 20); burst(r.left + r.width * 0.75, r.top + 40, 20); }, 300);
+  }
+
+  window.showQuizCouple = function () {
+    run++;
+    root = window.avMount("qc");
+    root.appendChild(h("p", "av-kick", "Case 20"));
+    root.appendChild(h("div", "av-icons", "<span aria-hidden='true'>🌍</span><span aria-hidden='true'>💕</span><span aria-hidden='true'>😂</span><span aria-hidden='true'>🍓</span>"));
+    const t = h("h3", "av-title"); t.textContent = "Quel genre de couple sommes-nous ? ❤️"; root.appendChild(t);
+    root.appendChild(h("p", "av-text", N + " questions sur nous, nos habitudes et nos envies. À la fin, tes réponses révèlent quel type de couple nous sommes. Il n'y a pas de mauvaise réponse, juste notre façon d'être ensemble !"));
+    root.appendChild(h("p", "av-note", "Réponds spontanément, sans trop réfléchir."));
+    const go = h("button", "av-btn main", "Commencer le quiz"); go.type = "button"; go.addEventListener("click", start);
+    const acts = h("div", "av-acts"); acts.appendChild(go); root.appendChild(acts);
+  };
+})();
+
+
+/* =====================================================
+   CASE 22 : LE DÉFI DES 5 SECONDES ⏱️❤️
+   Modifie les défis ci-dessous. Les manches suivent l'ordre des niveaux (de plus en plus amusant).
+===================================================== */
+(function () {
+  "use strict";
+  const { h, toTop, shuffle, burst, burstAt, reduce, sel } = window.AV;
+  const LEVELS = [
+    { ico: "💕", name: "Sur notre couple", n: 3, list: [
+      "Cite 3 qualités chez moi.", "Cite 3 choses que tu aimes chez moi.", "Cite 3 souvenirs que nous avons ensemble.", "Cite 3 endroits où nous sommes déjà allés ensemble.",
+      "Cite 3 choses que tu aimerais faire avec moi.", "Cite 3 raisons pour lesquelles tu es heureux avec moi.", "Cite 3 petits gestes qui te font penser à moi."] },
+    { ico: "😂", name: "Sur moi", n: 3, list: [
+      "Cite 3 choses qui me font rire.", "Cite 3 de mes habitudes.", "Cite 3 choses que j'aime.", "Cite 3 choses qui peuvent m'énerver.",
+      "Cite 3 mots qui me décrivent.", "Cite 3 choses que je pourrais faire pendant des heures."] },
+    { ico: "🌍", name: "Sur nos projets", n: 2, list: [
+      "Cite 3 destinations où tu aimerais voyager avec moi.", "Cite 3 activités à tester ensemble.", "Cite 3 choses à faire lors de nos prochaines vacances.",
+      "Cite 3 idées pour un rendez-vous romantique.", "Cite 3 expériences que tu aimerais vivre avec moi."] },
+    { ico: "🤪", name: "Défis insolites", n: 2, list: [
+      "Cite 3 surnoms que tu pourrais me donner.", "Cite 3 façons de me faire sourire.", "Cite 3 choses que tu emporterais sur une île déserte avec moi.",
+      "Cite 3 raisons de ne pas me quitter.", "Cite 3 choses que nous ferions si nous gagnions au loto."] }
+  ];
+  const FINAL = "Alors, champion, tu as réussi à relever mes défis ? 😂 J'espère que tu ne t'es pas trop emmêlé les pinceaux ! Mais attention, même avec seulement 5 secondes, tu devrais quand même réussir à trouver au moins trois raisons de m'aimer… ❤️";
+  const TIERS = [
+    [9, "Incroyable ! Tu es plus rapide qu'un éclair. Je crois que tu me connais vraiment par cœur ! 🏆"],
+    [6, "Très beau score ! Quelques hésitations, mais tu as du répondant. 😄"],
+    [3, "Pas mal ! On va dire que la pression du chrono t'a un peu joué des tours… 😅"],
+    [0, "Aïe… Cinq secondes, c'est très court quand on est amoureux et un peu stressé. On rejoue ? 😂"]
+  ];
+  let run = 0, root, timer = null, ctx = null;
+
+  function beep(f, d) {
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.value = f; o.type = "sine"; g.gain.value = .12; o.connect(g); g.connect(ctx.destination);
+      o.start(); g.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + d); o.stop(ctx.currentTime + d);
+    } catch (e) {}
+  }
+  const stop = () => { if (timer) { clearTimeout(timer); timer = null; } };
+
+  function start() {
+    const rounds = [];
+    LEVELS.forEach((lv, li) => shuffle(lv.list).slice(0, lv.n).forEach(q => rounds.push({ li, q })));
+    round({ rounds, pos: 0, ok: 0 });
+  }
+
+  function head(g) {
+    const d = h("div");
+    d.innerHTML = `<p class="av-kick">Case 22</p><div class="av-count"></div><div class="av-bar"><i></i></div><span class="ch-score"></span>`;
+    d.querySelector(".av-count").textContent = "Défi " + (g.pos + 1) + " sur " + g.rounds.length;
+    d.querySelector(".ch-score").textContent = "✅ " + sel(g.ok, "défi réussi", "défis réussis");
+    const b = d.querySelector(".av-bar i");
+    requestAnimationFrame(() => requestAnimationFrame(() => { b.style.width = (g.pos / g.rounds.length * 100) + "%"; }));
+    return d;
+  }
+
+  function round(g) {
+    stop(); const id = run;
+    root.innerHTML = ""; toTop();
+    const r = g.rounds[g.pos], lv = LEVELS[r.li];
+    root.appendChild(head(g));
+    const wrap = h("div", "ch-wheelwrap");
+    const wheel = h("div", "ch-wheel");
+    LEVELS.forEach((l, i) => { const s = h("span", "", l.ico); s.style.setProperty("--a", (i * 90 + 45) + "deg"); wheel.appendChild(s); });
+    wrap.append(h("div", "ch-pin"), wheel, h("div", "ch-hub", "❤️"));
+    root.appendChild(wrap);
+    root.appendChild(h("p", "av-note", "Tire ton prochain défi : de plus en plus amusant !"));
+    const go = h("button", "av-btn main", "🎡 Tirer mon défi"); go.type = "button";
+    const acts = h("div", "av-acts"); acts.appendChild(go); root.appendChild(acts);
+    go.addEventListener("click", () => {
+      go.disabled = true;
+      const target = 360 * 4 + (360 - (r.li * 90 + 45));
+      wheel.style.transform = "rotate(" + target + "deg)";
+      setTimeout(() => { if (id === run) challenge(g); }, reduce ? 300 : 2400);
+    });
+  }
+
+  function challenge(g) {
+    stop(); const id = run;
+    root.innerHTML = ""; toTop();
+    const r = g.rounds[g.pos], lv = LEVELS[r.li];
+    root.appendChild(head(g));
+    root.appendChild(h("div", "ch-lvl", lv.ico + " " + lv.name));
+    const card = h("div", "ch-card");
+    const q = h("p", "ch-q"); q.textContent = r.q;
+    card.append(q, h("div", "ch-three", "<span>1️⃣</span><span>2️⃣</span><span>3️⃣</span>"));
+    root.appendChild(card);
+    root.appendChild(h("p", "av-note", "Tu as 5 secondes pour donner tes 3 réponses à voix haute. Joue honnêtement ! 😉"));
+    const go = h("button", "av-btn main", "C'est parti ! ⏱️"); go.type = "button";
+    const acts = h("div", "av-acts"); acts.appendChild(go); root.appendChild(acts);
+    go.addEventListener("click", () => countdown(g, id, acts, go));
+  }
+
+  function countdown(g, id, acts, go) {
+    go.remove();
+    const clock = h("div", "ch-clock");
+    clock.innerHTML = `<svg viewBox="0 0 190 190" aria-hidden="true"><circle class="tr" cx="95" cy="95" r="85"/><circle class="pr" cx="95" cy="95" r="85"/></svg><div class="ch-num" aria-live="assertive"></div>`;
+    acts.parentNode.insertBefore(clock, acts);
+    const num = clock.querySelector(".ch-num"), pr = clock.querySelector(".pr");
+    let n = 5;
+    const tick = () => {
+      if (id !== run || !root.isConnected) return;
+      if (n === 0) return end();
+      num.textContent = n; num.classList.remove("pop"); void num.offsetWidth; if (!reduce) num.classList.add("pop");
+      pr.style.strokeDashoffset = String(534 * (5 - n + 1) / 5);
+      beep(n === 1 ? 880 : 520, .18);
+      n--; timer = setTimeout(tick, 1000);
+    };
+    const end = () => {
+      num.textContent = "0"; clock.classList.add("end"); beep(220, .7);
+      const t = h("p", "ch-time", "⏰ Temps écoulé !");
+      const box = h("div", "ch-res");
+      const ok = h("button", "av-btn ch-btn-ok", "✅ Défi réussi"), ko = h("button", "av-btn ch-btn-ko", "❌ Raté !");
+      ok.type = ko.type = "button";
+      box.append(ok, ko);
+      acts.parentNode.insertBefore(t, acts); acts.appendChild(box);
+      const next = good => {
+        if (good) { g.ok++; burstAt(ok, 16); }
+        ok.disabled = ko.disabled = true;
+        setTimeout(() => { if (id !== run) return; g.pos++; if (g.pos >= g.rounds.length) final(g); else round(g); }, reduce ? 100 : (good ? 700 : 300));
+      };
+      ok.addEventListener("click", () => next(true)); ko.addEventListener("click", () => next(false));
+    };
+    tick();
+  }
+
+  function final(g) {
+    stop(); const id = run;
+    root.innerHTML = ""; toTop();
+    const N = g.rounds.length;
+    root.appendChild(h("p", "av-kick", "Résultat"));
+    const t = h("h3", "av-title"); t.textContent = "Le défi des 5 secondes ⏱️❤️"; root.appendChild(t);
+    const sc = h("div", "ch-card"); sc.innerHTML = `<p class="ch-q"></p><p class="av-text" style="margin:6px auto 0"></p>`;
+    sc.querySelector(".ch-q").textContent = g.ok + " / " + N + " défis réussis";
+    sc.querySelector(".av-text").textContent = TIERS.find(x => g.ok >= x[0])[1];
+    root.appendChild(sc);
+    const f = h("div", "av-final"); f.appendChild(h("p")); f.firstChild.textContent = FINAL; root.appendChild(f);
+    const acts = h("div", "av-acts"), again = h("button", "av-btn main", "Recommencer le jeu"); again.type = "button";
+    again.addEventListener("click", start); acts.appendChild(again); root.appendChild(acts);
+    setTimeout(() => { if (id !== run) return; const r = f.getBoundingClientRect(); burst(r.left + r.width * .3, r.top + 20, 18); burst(r.left + r.width * .7, r.top + 20, 18); }, 250);
+  }
+
+  window.showDefi5s = function () {
+    run++; stop();
+    root = window.avMount("ch");
+    root.appendChild(h("p", "av-kick", "Case 22"));
+    root.appendChild(h("div", "av-icons", "<span aria-hidden='true'>⏱️</span><span aria-hidden='true'>❤️</span><span aria-hidden='true'>🎡</span>"));
+    const t = h("h3", "av-title"); t.textContent = "Le défi des 5 secondes ⏱️❤️"; root.appendChild(t);
+    root.appendChild(h("p", "av-text", "10 défis, de plus en plus amusants. Pour chacun, tu dois citer 3 éléments en seulement 5 secondes, à voix haute. Le jeu ne peut pas vérifier tes réponses : à toi de jouer honnêtement !"));
+    const go = h("button", "av-btn main", "Commencer"); go.type = "button"; go.addEventListener("click", start);
+    const acts = h("div", "av-acts"); acts.appendChild(go); root.appendChild(acts);
+  };
+})();
+
+
+/* =====================================================
+   CASE 24 : MISSION SPÉCIALE, NOËL APPROCHE ! 🎅
+   Modifie les choix ci-dessous (films, chansons, cadeaux mystères).
+===================================================== */
+(function () {
+  "use strict";
+  const { h, toTop, burst, burstAt, reduce } = window.AV;
+  const FILMS = [
+    ["🏠", "Maman, j'ai raté l'avion"], ["💌", "Love Actually"], ["💚", "Le Grinch"], ["🚂", "Le Pôle Express"], ["🧝", "Elf"], ["🎅", "Klaus"]
+  ];
+  const SONGS = [
+    ["💖", "All I Want for Christmas Is You"], ["🕊️", "Last Christmas"], ["🎅", "Santa Tell Me"], ["⭐", "Petit Papa Noël"], ["🔔", "Jingle Bell Rock"], ["❄️", "Let It Snow!"]
+  ];
+  /* Cadeaux mystères : ce que contient chaque boîte (à modifier à ta guise) */
+  const GIFTS = [
+    { c: "#C8374B", e: "🤗", t: "Bon pour un gros câlin de 10 minutes", s: "Valable à tout moment." },
+    { c: "#2F7D5B", e: "🍫", t: "Bon pour un moment gourmand à deux", s: "Chocolat chaud inclus." },
+    { c: "#3E5FA8", e: "🎬", t: "Bon pour une soirée film de ton choix", s: "Plaid et popcorn offerts." },
+    { c: "#B8892E", e: "💆", t: "Bon pour un petit massage", s: "À utiliser sans modération." },
+    { c: "#8E4DA0", e: "🍳", t: "Bon pour un petit-déjeuner câlin", s: "Servi avec le sourire." },
+    { c: "#D9703A", e: "💋", t: "Bon pour un baiser surprise", s: "Au moment où tu t'y attends le moins." }
+  ];
+  const FINAL = "Ça y est, mon amour… C'est déjà la dernière case de ton calendrier ! Demain, c'est Noël ! 🎄 J'espère que tu passeras une merveilleuse journée. Même si je ne peux pas forcément être à tes côtés à chaque instant, sache que je pense très fort à toi. Mon plus beau cadeau, c'est de t'avoir dans ma vie et de pouvoir continuer à écrire notre histoire ensemble. Joyeux réveillon, mon cœur. Je t'aime ! ❤️";
+  let run = 0, root, inner, tid = null;
+
+  const stopCd = () => { if (tid) { clearInterval(tid); tid = null; } };
+
+  function shell() {
+    root.innerHTML = "";
+    const st = h("div", "mn-stage");
+    const snow = h("div", "mn-snow"); snow.setAttribute("aria-hidden", "true");
+    if (!reduce) for (let i = 0; i < 34; i++) {
+      const s = h("i", "", i % 4 ? "❄" : "•"); s.style.left = Math.random() * 100 + "%"; s.style.fontSize = (8 + Math.random() * 12) + "px";
+      s.style.animationDuration = (7 + Math.random() * 8) + "s"; s.style.animationDelay = (-Math.random() * 12) + "s"; s.style.setProperty("--dx", (Math.random() * 60 - 30) + "px");
+      snow.appendChild(s);
+    }
+    const lights = h("div", "mn-lights"); lights.setAttribute("aria-hidden", "true");
+    const cols = ["#FF5A6E", "#FFD166", "#6FE3A1", "#6EC8FF"];
+    for (let i = 0; i < 14; i++) { const b = h("b"); const x = i / 13; b.style.left = "calc(" + (x * 96 + 1) + "% - 5px)"; b.style.top = (14 + 14 * Math.sin(Math.PI * x) - 14 * 0) + "px"; b.style.color = cols[i % 4]; b.style.animationDelay = (i * .23) + "s"; lights.appendChild(b); }
+    inner = h("div", "mn-in");
+    st.append(snow, lights, inner); root.appendChild(st);
+    toTop();
+  }
+  function head(step) {
+    const d = h("div");
+    d.innerHTML = `<p class="av-kick">Case 24 · Mission spéciale</p><div class="av-count"></div><div class="av-bar"><i></i></div>`;
+    d.querySelector(".av-count").textContent = "Étape " + step + " sur 4";
+    const b = d.querySelector(".av-bar i");
+    requestAnimationFrame(() => requestAnimationFrame(() => { b.style.width = ((step - 1) / 4 * 100) + "%"; }));
+    return d;
+  }
+
+  function start() { stopCd(); run++; shell(); film({}); }
+
+  /* étapes 1 et 2 : choix dans une liste + option « autre » */
+  function pick(step, g, key, icon, title, text, list, next) {
+    inner.innerHTML = ""; toTop();
+    inner.appendChild(head(step));
+    const t = h("h3", "av-title"); t.style.fontSize = "30px"; t.textContent = icon + " " + title; inner.appendChild(t);
+    inner.appendChild(h("p", "av-text", text));
+    const grid = h("div", "mn-grid"); inner.appendChild(grid);
+    const cust = h("div", "mn-custom"); cust.hidden = true;
+    const inp = h("input"); inp.type = "text"; inp.maxLength = 80; inp.placeholder = "Écris ton choix…"; inp.setAttribute("aria-label", "Ton choix"); cust.appendChild(inp);
+    inner.appendChild(cust);
+    const acts = h("div", "av-acts"); const go = h("button", "av-btn main", "Valider mon choix →"); go.type = "button"; go.disabled = true; acts.appendChild(go); inner.appendChild(acts);
+    let chosen = null;
+    const items = list.concat([["✍️", "Autre choix…"]]);
+    const btns = items.map((it, i) => {
+      const b = h("button", "mn-opt", `<span aria-hidden="true">${it[0]}</span>`); b.type = "button"; b.appendChild(document.createTextNode(it[1]));
+      b.addEventListener("click", () => {
+        chosen = i; btns.forEach(x => x.classList.toggle("sel", x === b)); const isC = i === list.length;
+        cust.hidden = !isC; if (isC) inp.focus();
+        go.disabled = isC ? !inp.value.trim() : false; burstAt(b, 6);
+      });
+      grid.appendChild(b); return b;
+    });
+    inp.addEventListener("input", () => { go.disabled = !inp.value.trim(); });
+    go.addEventListener("click", () => { g[key] = chosen === list.length ? inp.value.trim() : list[chosen][1]; next(g); });
+  }
+  const film = g => pick(1, g, "film", "🎄", "Notre film de Noël", "Quel film de Noël aimerais-tu regarder avec moi ?", FILMS, song);
+  const song = g => pick(2, g, "song", "🎶", "Notre chanson de Noël", "Quelle chanson représente notre Noël à deux ?", SONGS, gift);
+
+  function gift(g) {
+    const id = run;
+    inner.innerHTML = ""; toTop();
+    inner.appendChild(head(3));
+    const t = h("h3", "av-title"); t.style.fontSize = "30px"; t.textContent = "🎁 Ton cadeau mystère"; inner.appendChild(t);
+    inner.appendChild(h("p", "av-text", "Choisis le cadeau qui te fait le plus envie. Un seul, alors réfléchis bien !"));
+    const grid = h("div", "mn-gifts"); inner.appendChild(grid);
+    const zone = h("div"); inner.appendChild(zone);
+    const acts = h("div", "av-acts"); inner.appendChild(acts);
+    const bs = GIFTS.map((o, i) => {
+      const b = h("button", "mn-gift", `<span class="bx"></span><span class="lid"></span><span class="gl">${o.e}</span>`); b.type = "button";
+      b.style.setProperty("--c", o.c); b.style.setProperty("--d", (i * .25) + "s"); b.setAttribute("aria-label", "Cadeau mystère " + (i + 1));
+      b.addEventListener("click", () => {
+        bs.forEach(x => { x.disabled = true; if (x !== b) x.classList.add("off"); });
+        b.classList.add("open"); g.gift = o.e + " " + o.t; burstAt(b, 12);
+        setTimeout(() => {
+          if (id !== run) return;
+          const r = h("div", "mn-reveal"); r.textContent = o.e + " " + o.t; r.appendChild(h("small", "", o.s)); zone.appendChild(r);
+          const go = h("button", "av-btn main", "Continuer →"); go.type = "button"; go.addEventListener("click", () => wish(g)); acts.appendChild(go);
+        }, reduce ? 100 : 700);
+      });
+      grid.appendChild(b); return b;
+    });
+  }
+
+  function wish(g) {
+    inner.innerHTML = ""; toTop();
+    inner.appendChild(head(4));
+    const t = h("h3", "av-title"); t.style.fontSize = "30px"; t.textContent = "❤️ Ton vœu de Noël"; inner.appendChild(t);
+    inner.appendChild(h("p", "av-text", "Si tu pouvais faire un seul vœu pour nous deux à Noël, lequel serait-il ?"));
+    const ta = h("textarea", "mn-wish"); ta.maxLength = 400; ta.placeholder = "Écris ton vœu ici…"; ta.setAttribute("aria-label", "Ton vœu");
+    const box = h("div"); box.style.cssText = "max-width:480px;margin:10px auto"; box.appendChild(ta); inner.appendChild(box);
+    const acts = h("div", "av-acts"); const go = h("button", "av-btn main", "Faire mon vœu ✨"); go.type = "button"; go.disabled = true; acts.appendChild(go); inner.appendChild(acts);
+    ta.addEventListener("input", () => { go.disabled = !ta.value.trim(); });
+    go.addEventListener("click", () => { g.wish = ta.value.trim(); burstAt(go, 16); setTimeout(() => final(g), reduce ? 100 : 700); });
+  }
+
+  function final(g) {
+    const id = run;
+    inner.innerHTML = ""; toTop();
+    inner.appendChild(h("p", "av-kick", "Dernière étape"));
+    const t = h("h3", "av-title"); t.textContent = "Mission accomplie ! 🎅"; inner.appendChild(t);
+    const m = h("div", "mn-msg"); m.textContent = FINAL; inner.appendChild(m);
+    const cd = h("div", "mn-cd"); inner.appendChild(cd);
+    const recap = h("div", "mn-recap");
+    [["🎄 Notre film", g.film], ["🎶 Notre chanson", g.song], ["🎁 Ton cadeau", g.gift], ["❤️ Ton vœu", g.wish]].forEach(r => {
+      const d = h("div"); d.appendChild(h("b", "", r[0])); d.appendChild(document.createTextNode(r[1] || "—")); recap.appendChild(d);
+    });
+    inner.appendChild(recap);
+    const acts = h("div", "av-acts"), again = h("button", "av-btn ghost", "Recommencer la mission"); again.type = "button"; again.addEventListener("click", start); acts.appendChild(again); inner.appendChild(acts);
+    /* compte à rebours jusqu'à minuit (début du 25 décembre) */
+    const now0 = new Date(), target = new Date(now0.getFullYear(), 11, 25, 0, 0, 0);
+    const draw = () => {
+      if (id !== run || !root.isConnected) return stopCd();
+      const ms = target - new Date();
+      if (ms <= 0) { cd.innerHTML = "<p>🎄 Joyeux Noël, mon amour ! 🎄</p>"; stopCd(); return; }
+      const s = Math.floor(ms / 1000), v = [Math.floor(s / 86400), Math.floor(s % 86400 / 3600), Math.floor(s % 3600 / 60), s % 60], l = ["jours", "heures", "min", "sec"];
+      cd.innerHTML = "<p>⏳ Compte à rebours jusqu'à minuit</p><div class='row'>" + v.map((x, i) => `<div class="u"><b>${String(x).padStart(2, "0")}</b><span>${l[i]}</span></div>`).join("") + "</div>";
+    };
+    draw(); stopCd(); tid = setInterval(draw, 1000);
+    setTimeout(() => { if (id !== run) return; const r = m.getBoundingClientRect(); burst(r.left + r.width * .25, r.top + 30, 20); burst(r.left + r.width * .75, r.top + 30, 20); }, 300);
+  }
+
+  window.showMissionNoel = function () {
+    run++; stopCd();
+    root = window.avMount("mn");
+    shell();
+    inner.appendChild(h("p", "av-kick", "Case 24"));
+    inner.appendChild(h("div", "av-icons", "<span aria-hidden='true'>🎅</span><span aria-hidden='true'>🎄</span><span aria-hidden='true'>🎁</span>"));
+    const t = h("h3", "av-title"); t.textContent = "Mission spéciale : Noël approche ! 🎅"; inner.appendChild(t);
+    inner.appendChild(h("p", "av-text", "Avant le grand jour, une petite mission en 4 étapes pour se mettre dans l'ambiance de Noël : ton film, ta chanson, ton cadeau mystère et ton vœu."));
+    const go = h("button", "av-btn main", "Accepter la mission"); go.type = "button"; go.addEventListener("click", start);
+    const acts = h("div", "av-acts"); acts.appendChild(go); inner.appendChild(acts);
+  };
+})();
+
+
+/* =====================================================
+   CASE 23 : UNE PETITE SURPRISE RIEN QUE POUR TOI ❤️ (vidéo)
+===================================================== */
+(function () {
+  "use strict";
+/* =====================================================================
+   ✨ COMMENT AJOUTER TA VIDÉO ✨
+   1. Mets ton fichier vidéo (.mp4 conseillé) dans le MÊME dossier que cette page.
+   2. Écris son nom exact ci-dessous, entre les guillemets.
+   3. Garde les deux fichiers ensemble quand tu les envoies / les ouvres.
+   ===================================================================== */
+  const VIDEO_SRC = "ma-video.mp4";   // 👈 REMPLACE par le nom de ton fichier
+  const VIDEO_POSTER = "";             // (facultatif) une photo affichée avant la lecture, ex. "photo.jpg"
+
+  let run = 0, root, guard = null;
+  const HTML = `
+
+  <!-- ÉTAPE 1 : l'enveloppe -->
+  <section data-id="s1">
+    <p class="sv-kick">Case 23 · Pour toi</p>
+    <h1 class="sv-h1">Une petite surprise rien que pour toi ❤️</h1>
+    <div class="sv-env" data-id="env" aria-hidden="true"><div class="sv-back"></div><div class="sv-paper">💌</div><div class="sv-front"></div><div class="sv-flap"></div><div class="sv-seal">♥</div></div>
+    <p class="sv-say">J'ai quelque chose à te dire… ❤️</p>
+    <button class="sv-btn" data-id="open" type="button">Découvrir ma surprise</button>
+  </section>
+
+  <!-- ÉTAPE 2 : message d'introduction -->
+  <section data-id="s2" hidden>
+    <div class="sv-note sv-fade"><p>Pour une fois, je ne vais pas t'écrire un message… Je préfère que tu m'écoutes et que tu me regardes. J'ai enregistré quelque chose spécialement pour toi. Alors installe-toi confortablement et profite de ces quelques minutes. ❤️</p></div>
+  </section>
+
+  <!-- ÉTAPE 3 : le lecteur vidéo -->
+  <section data-id="s3" hidden style="width:100%">
+    <div class="sv-player sv-fade">
+      <div class="sv-screen">
+
+        <!-- ===================================================================
+             ✨ ICI : TA VIDÉO ✨
+             Mets simplement le nom de ton fichier dans VIDEO_SRC (voir le <script>
+             tout en bas de la page). La vidéo se lit directement dans la page.
+             =================================================================== -->
+        <video data-id="video" playsinline preload="metadata"></video>
+
+        <button class="sv-bigplay" data-id="bigplay" type="button" aria-label="Lire la vidéo">▶</button>
+        <div class="sv-missing" data-id="missing" hidden><div><b>Ta vidéo apparaîtra ici ❤️</b>Ajoute ton fichier vidéo à côté de cette page, puis indique son nom dans <code>VIDEO_SRC</code> (en bas du fichier).</div></div>
+      </div>
+      <div class="sv-ctrl">
+        <button data-id="pp" type="button" aria-label="Lecture / pause">▶</button>
+        <input data-id="seek" class="sv-seek" type="range" min="0" max="1000" value="0" aria-label="Avancer dans la vidéo">
+        <span class="sv-time" data-id="time">0:00 / 0:00</span>
+        <button data-id="mute" type="button" aria-label="Couper ou remettre le son">🔊</button>
+        <input data-id="vol" class="sv-vol" type="range" min="0" max="100" value="100" aria-label="Volume">
+        <button data-id="fs" type="button" aria-label="Plein écran">⛶</button>
+      </div>
+    </div>
+    <div data-id="after" hidden>
+      <button class="sv-btn sv-fade" data-id="read" type="button">Lire mon petit mot</button>
+    </div>
+    <button class="sv-link" data-id="skip" type="button" hidden>J'ai terminé de regarder la vidéo</button>
+  </section>
+
+  <!-- ÉTAPE 4 : le petit mot -->
+  <section data-id="s4" hidden>
+    <div class="sv-letter sv-fade">
+      <p>J'espère que cette petite vidéo t'aura fait plaisir. Je voulais simplement prendre le temps de te dire les choses autrement, avec ma voix et mon sourire. Tu comptes énormément pour moi et je suis vraiment heureuse que nos chemins se soient croisés. J'ai hâte de continuer à partager plein de beaux moments avec toi et de construire encore de nombreux souvenirs. Je t'aime fort. ❤️</p>
+    </div>
+  </section>
+
+`;
+  function init(id) {
+  const $ = id => root.querySelector('[data-id="' + id + '"]');
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const v = $("video");
+
+  /* cœurs qui montent doucement */
+  if (!reduce) {
+    const bg = $("bg"), sym = ["♥", "✦", "♥", "✧"];
+    for (let i = 0; i < 16; i++) {
+      const s = document.createElement("span");
+      s.textContent = sym[i % 4]; s.style.left = Math.random() * 100 + "%";
+      s.style.fontSize = (12 + Math.random() * 18) + "px";
+      s.style.animationDuration = (11 + Math.random() * 12) + "s"; s.style.animationDelay = (-Math.random() * 20) + "s";
+      if (i % 4 === 1 || i % 4 === 3) s.style.color = "#C9A25B";
+      bg.appendChild(s);
+    }
+  }
+  function burst(el, n) {
+    if (reduce || !el) return;
+    const r = el.getBoundingClientRect();
+    for (let i = 0; i < n; i++) {
+      const p = document.createElement("span"); p.className = "sv-fx"; p.textContent = i % 3 ? "❤️" : "✨";
+      p.style.left = (r.left + r.width / 2) + "px"; p.style.top = (r.top + r.height / 2) + "px"; document.body.appendChild(p);
+      const a = Math.random() * 6.28, d = 60 + Math.random() * 120;
+      p.animate([{ transform: "translate(-50%,-50%) scale(.4)", opacity: 1 }, { transform: `translate(calc(-50% + ${Math.cos(a) * d}px), calc(-50% + ${Math.sin(a) * d - 40}px)) scale(1.1)`, opacity: 0 }], { duration: 1200 + Math.random() * 600, easing: "ease-out" }).onfinish = () => p.remove();
+    }
+  }
+
+  /* ---- Étapes ---- */
+  $("open").addEventListener("click", () => {
+    $("open").disabled = true;
+    $("env").classList.add("open"); burst($("env"), 14);
+    setTimeout(() => {
+      $("s1").hidden = true; $("s2").hidden = false;
+      setTimeout(() => { $("s3").hidden = false; $("s3").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" }); }, reduce ? 100 : 2200);
+    }, reduce ? 100 : 1700);
+  });
+
+  const showAfter = () => { $("after").hidden = false; $("skip").hidden = true; };
+  $("read").addEventListener("click", () => {
+    $("after").hidden = true; $("s4").hidden = false; burst($("s4"), 18);
+    $("s4").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+  });
+  $("skip").addEventListener("click", showAfter);
+
+  /* ---- Lecteur ---- */
+  const fmt = t => { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); };
+  const fill = (el, pct) => el.style.setProperty("--p", pct + "%");
+  let ready = false;
+  function setSrc() {
+    if (!VIDEO_SRC) { missing(); return; }
+    v.src = VIDEO_SRC; if (VIDEO_POSTER) v.poster = VIDEO_POSTER;
+  }
+  function missing() { $("missing").hidden = false; $("bigplay").hidden = true; ["pp", "seek", "mute", "vol", "fs"].forEach(i => $(i).disabled = true); showAfter(); }
+  v.addEventListener("error", missing);
+  v.addEventListener("loadedmetadata", () => { ready = true; $("time").textContent = "0:00 / " + fmt(v.duration); });
+  const toggle = () => { if (!ready && !v.src) return; v.paused ? v.play().catch(() => {}) : v.pause(); };
+  $("pp").addEventListener("click", toggle); $("bigplay").addEventListener("click", toggle); v.addEventListener("click", toggle);
+  v.addEventListener("play", () => { $("pp").textContent = "❚❚"; $("bigplay").hidden = true; $("skip").hidden = $("after").hidden ? false : true; });
+  v.addEventListener("pause", () => { $("pp").textContent = "▶"; if (!v.ended) $("bigplay").hidden = false; });
+  v.addEventListener("ended", () => { $("pp").textContent = "▶"; $("bigplay").hidden = false; showAfter(); burst($("pp"), 12); });
+  v.addEventListener("timeupdate", () => {
+    const d = v.duration || 0, p = d ? v.currentTime / d * 1000 : 0;
+    $("seek").value = p; fill($("seek"), p / 10); $("time").textContent = fmt(v.currentTime) + " / " + fmt(d);
+  });
+  $("seek").addEventListener("input", e => { if (v.duration) v.currentTime = e.target.value / 1000 * v.duration; fill($("seek"), e.target.value / 10); });
+  const syncVol = () => { $("vol").value = v.muted ? 0 : v.volume * 100; fill($("vol"), $("vol").value); $("mute").textContent = v.muted || v.volume === 0 ? "🔇" : "🔊"; };
+  $("vol").addEventListener("input", e => { v.volume = e.target.value / 100; v.muted = v.volume === 0; syncVol(); });
+  $("mute").addEventListener("click", () => { v.muted = !v.muted; if (!v.muted && v.volume === 0) v.volume = .6; syncVol(); });
+  $("fs").addEventListener("click", () => {
+    const box = root.querySelector(".sv-screen");
+    if (v.webkitEnterFullscreen && !box.requestFullscreen) { v.webkitEnterFullscreen(); return; }   // iPhone
+    document.fullscreenElement ? document.exitFullscreen() : box.requestFullscreen && box.requestFullscreen();
+  });
+  fill($("seek"), 0); syncVol(); setSrc();
+
+    /* coupe la vidéo si la fenêtre est fermée */
+    if (guard) clearInterval(guard);
+    guard = setInterval(() => { if (id !== run || !root.isConnected) { clearInterval(guard); guard = null; if (!root.isConnected) v.pause(); return; } if (root.offsetParent === null && !v.paused) v.pause(); }, 700);
+  }
+  window.showSurprise = function () {
+    run++;
+    root = window.avMount("sv");
+    root.innerHTML = '<div class="sv-bg" data-id="bg" aria-hidden="true"></div>' + HTML;
+    init(run);
+  };
+})();
+
+
+/* =====================================================
+   CASE 25 : LE LABORATOIRE DE NOTRE COUPLE ❤️
+===================================================== */
+(function () {
+  "use strict";
+  const { h, toTop, burst, burstAt, reduce, sel } = window.AV;
+
+  const DOSES = ["Une petite goutte", "Une cuillère à café", "Une cuillère à soupe", "Un grand verre", "Une louche", "Un flacon entier", "Une quantité illimitée"];
+  const INGREDIENTS = [
+    ["❤️", "Amour", "Le sentiment qui nous unit"], ["😂", "Rires", "Nos fous rires"], ["🤝", "Complicité", "Notre connexion"],
+    ["🤪", "Folie", "Notre grain de folie"], ["🔐", "Confiance", "Pouvoir compter l'un sur l'autre"], ["🫂", "Tendresse", "Les gestes doux"],
+    ["🌍", "Aventure", "Les expériences à partager"], ["💬", "Communication", "Se parler et s'écouter"], ["🌟", "Respect", "Accepter l'autre"],
+    ["🕊️", "Liberté", "Rester soi-même"], ["🌱", "Soutien", "Grandir ensemble"], ["🍓", "Douceur", "Les petits plaisirs partagés"]
+  ];
+  /* ======================================================================
+     MES DOSAGES À COMPLÉTER  (ma propre recette, cachée jusqu'à la fin)
+     Pour chaque ingrédient, remplace null par le numéro de ma dose :
+       0 = Une petite goutte      1 = Une cuillère à café   2 = Une cuillère à soupe
+       3 = Un grand verre         4 = Une louche            5 = Un flacon entier
+       6 = Une quantité illimitée
+     Exemple :  "Amour": 6,
+     Tant qu'un dosage est null, il est affiché « à compléter » et n'est pas comparé.
+     ====================================================================== */
+  const MES_DOSAGES = {
+    "Amour": null, "Rires": null, "Complicité": null, "Folie": null, "Confiance": null, "Tendresse": null,
+    "Aventure": null, "Communication": null, "Respect": null, "Liberté": null, "Soutien": null, "Douceur": null
+  };
+  const MYST_TITLE = "L'ingrédient mystère : toi et moi ❤️";
+  const MYST = "Il y a un ingrédient que nous ne pouvons pas mesurer, ni remplacer, ni fabriquer séparément. C'est simplement toi et moi. Parce qu'au fond, même avec toutes les meilleures doses du monde, c'est notre rencontre qui rend cette recette unique.";
+  const her = i => { const v = MES_DOSAGES[INGREDIENTS[i][1]]; return Number.isInteger(v) && v >= 0 && v < DOSES.length ? v : null; };
+  const N = INGREDIENTS.length;
+  let run = 0, root, timers = [];
+  const later = (fn, ms) => { const id = run; const t = setTimeout(() => { if (id === run && root.isConnected) fn(); }, reduce ? Math.min(ms, 60) : ms); timers.push(t); };
+  const clear = () => { timers.forEach(clearTimeout); timers = []; };
+
+  const flask = () => h("div", "lb-fl", '<div class="gl"><div class="lq"></div></div>');
+
+  function start() { clear(); run++; dosing(new Array(N).fill(null)); }
+
+  function dosing(mine) {
+    root.innerHTML = ""; toTop();
+    const bar = h("div", "lb-bar");
+    const mini = h("div", "lb-mini"); const fl = flask(); mini.appendChild(fl);
+    const info = h("div", "lb-info", '<span></span><div class="av-bar"><i></i></div>');
+    bar.append(mini, info); root.appendChild(bar);
+    const head = h("div");
+    head.innerHTML = `<p class="av-kick">Case 25 · Étape 1</p><h3 class="av-title" style="font-size:32px;margin-bottom:4px">Dose ta potion ❤️</h3>`;
+    head.appendChild(h("p", "av-note", "Pour chaque ingrédient, choisis la quantité que tu ajouterais. Il n'y a ni bonne ni mauvaise réponse : dose selon ce qui représente notre couple pour toi."));
+    root.appendChild(head);
+    const list = h("div", "lb-list"); root.appendChild(list);
+    const acts = h("div", "av-acts"); const go = h("button", "av-btn main", "Valider ma recette ⚗️"); go.type = "button"; go.disabled = true; acts.appendChild(go); root.appendChild(acts);
+    const upd = () => {
+      const n = mine.filter(x => x !== null).length;
+      info.querySelector("span").textContent = n + " / " + N + " ingrédients dosés";
+      info.querySelector(".av-bar i").style.width = (n / N * 100) + "%";
+      const vals = mine.filter(x => x !== null); const avg = vals.length ? vals.reduce((a, b) => a + b + 1, 0) / vals.length / DOSES.length : 0;
+      fl.style.setProperty("--h", Math.round(avg * 100) + "%");
+      go.disabled = n < N;
+    };
+    INGREDIENTS.forEach((ing, i) => {
+      const c = h("div", "lb-card");
+      const hd = h("div", "lb-hd"); hd.innerHTML = `<span class="lb-ico" aria-hidden="true"></span><div><b></b><small></small></div>`;
+      hd.querySelector(".lb-ico").textContent = ing[0]; hd.querySelector("b").textContent = ing[1]; hd.querySelector("small").textContent = ing[2];
+      const row = h("div", "lb-doses"); row.setAttribute("role", "radiogroup"); row.setAttribute("aria-label", "Dose de " + ing[1]);
+      const lab = h("div", "lb-dl", "Choisis une dose");
+      const bs = DOSES.map((d, k) => {
+        const b = h("button", "lb-d", `<i style="height:${18 + k * 13}%"></i>`); b.type = "button"; b.setAttribute("role", "radio"); b.setAttribute("aria-label", d); b.setAttribute("aria-checked", "false"); b.title = d;
+        b.addEventListener("click", () => {
+          mine[i] = k; bs.forEach((x, j) => { x.classList.toggle("on", j === k); x.setAttribute("aria-checked", String(j === k)); });
+          lab.textContent = d; c.classList.add("done"); burstAt(b, 3); upd();
+        });
+        row.appendChild(b); return b;
+      });
+      c.append(hd, row, lab); list.appendChild(c);
+    });
+    go.addEventListener("click", () => mixing(mine));
+    upd();
+  }
+
+  function mixing(mine) {
+    const id = run;
+    root.innerHTML = ""; toTop();
+    root.appendChild(h("p", "av-kick", "Étape 2"));
+    const t = h("h3", "av-title"); t.textContent = "On mélange tous les ingrédients… ⚗️"; root.appendChild(t);
+    const stage = h("div", "lb-mix"); const big = h("div", "lb-big"); const fl = flask(); big.appendChild(fl); stage.appendChild(big); root.appendChild(stage);
+    root.appendChild(h("p", "av-note", "Ta recette est en train de se préparer…"));
+    const vals = mine.map(x => x + 1), avg = vals.reduce((a, b) => a + b, 0) / N / DOSES.length;
+    setTimeout(() => fl.style.setProperty("--h", Math.round(Math.max(.25, avg) * 100) + "%"), 100);
+    if (!reduce) {
+      INGREDIENTS.forEach((ing, i) => {
+        const s = h("span", "lb-fly", ing[0]); s.setAttribute("aria-hidden", "true"); stage.appendChild(s);
+        const a = i / N * Math.PI * 2, x0 = 160 + Math.cos(a) * 130, y0 = 120 + Math.sin(a) * 90;
+        s.animate([{ left: x0 + "px", top: y0 + "px", opacity: 0, transform: "scale(.5)" }, { left: x0 + "px", top: y0 + "px", opacity: 1, transform: "scale(1)", offset: .2 }, { left: "150px", top: "170px", opacity: 0, transform: "scale(.3)" }], { duration: 1500, delay: i * 130, easing: "ease-in", fill: "both" });
+      });
+      later(() => big.classList.add("shake"), 1700);
+    }
+    later(() => { const r = big.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + 40, 26); }, reduce ? 50 : 3000);
+    later(() => compare(mine), reduce ? 100 : 3400);
+  }
+
+  function compare(mine) {
+    const id = run;
+    root.innerHTML = ""; toTop();
+    root.appendChild(h("p", "av-kick", "Étape 3"));
+    const t = h("h3", "av-title"); t.textContent = "Nos deux recettes ❤️"; root.appendChild(t);
+    const hn = INGREDIENTS.map((_, i) => her(i));
+    const filled = hn.filter(x => x !== null).length;
+    root.appendChild(h("p", "av-note", filled ? "Voici ma recette, dévoilée ingrédient par ingrédient. Même dose ou doses différentes ?" : "Mes dosages ne sont pas encore renseignés : voici ta recette en attendant la mienne. 😉"));
+    const list = h("div", "lb-list"); root.appendChild(list);
+    const same = [], diff = [];
+    const per = reduce ? 40 : 420;
+    INGREDIENTS.forEach((ing, i) => {
+      later(() => {
+        const r = h("div", "lb-row");
+        const m = hn[i], y = mine[i];
+        let badge;
+        if (m === null) { r.classList.add("na"); badge = "À compléter"; }
+        else if (m === y) { r.classList.add("same"); badge = "✅ Même dose"; same.push(i); }
+        else { r.classList.add("diff"); badge = "💬 Doses différentes"; diff.push(i); }
+        r.innerHTML = `<div class="t"><span></span><span class="n"></span><span class="b"></span></div><div class="d"><span class="y"></span><span class="m"></span></div>`;
+        r.querySelector(".t span").textContent = ing[0]; r.querySelector(".n").textContent = ing[1]; r.querySelector(".b").textContent = badge;
+        r.querySelector(".y").innerHTML = "<em>Toi :</em> "; r.querySelector(".y").appendChild(document.createTextNode(DOSES[y]));
+        r.querySelector(".m").innerHTML = "<em>Moi :</em> "; r.querySelector(".m").appendChild(document.createTextNode(m === null ? "ma dose reste à compléter 😉" : DOSES[m]));
+        list.appendChild(r); if (!reduce) r.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        if (m !== null && m === y) burstAt(r, 3);
+      }, 500 + i * per);
+    });
+    later(() => summary(mine, hn, same, diff), 500 + N * per + 300);
+  }
+
+  function chips(ids) { const d = h("div", "lb-chips"); ids.forEach(i => { const s = h("span"); s.textContent = INGREDIENTS[i][0] + " " + INGREDIENTS[i][1]; d.appendChild(s); }); return d; }
+
+  function summary(mine, hn, same, diff) {
+    const filled = hn.filter(x => x !== null).length;
+    const sum = h("div", "lb-sum lb-noprint");
+    if (filled) {
+      const a = h("div", "lb-box"); a.appendChild(h("h4", "", "✅ Là où nous sommes d'accord (" + same.length + ")")); a.appendChild(same.length ? chips(same) : h("p", "", "Aucun ingrédient dosé de la même façon cette fois… et c'est ce qui rend la discussion intéressante !"));
+      const b = h("div", "lb-box"); b.appendChild(h("h4", "", "💬 Là où nos dosages diffèrent (" + diff.length + ")")); b.appendChild(diff.length ? chips(diff) : h("p", "", "Aucune différence : nos recettes sont identiques !"));
+      sum.append(a, b);
+      let best, label;
+      if (same.length) { const mx = Math.max(...same.map(i => mine[i])); best = same.filter(i => mine[i] === mx); label = "Notre ingrédient le plus important en commun"; }
+      else { const sc = INGREDIENTS.map((_, i) => (hn[i] === null ? -1 : Math.min(hn[i], mine[i]))); const mx = Math.max(...sc); best = sc.map((s, i) => (s === mx ? i : -1)).filter(i => i >= 0); label = "Le plus fort des deux côtés"; }
+      const c = h("div", "lb-box"); c.appendChild(h("h4", "", "⭐ " + label)); c.appendChild(chips(best));
+      if (same.length) c.appendChild(h("p", "av-note", "Dose choisie par nous deux : " + DOSES[mine[best[0]]].toLowerCase() + "."));
+      sum.appendChild(c);
+    }
+    if (filled && filled < N) sum.appendChild(h("p", "av-note", (N - filled) + " ingrédient" + (N - filled > 1 ? "s" : "") + " non comparé" + (N - filled > 1 ? "s" : "") + " : mes dosages sont encore à compléter."));
+    root.appendChild(sum);
+    /* recette finale comparée */
+    const sheet = h("div", "lb-sheet"); sheet.id = "lb-sheet";
+    sheet.appendChild(h("h4", "", "Notre recette comparée ⚗️"));
+    INGREDIENTS.forEach((ing, i) => {
+      const r = h("div", "lb-sr");
+      const nm = h("b"); nm.textContent = ing[0] + " " + ing[1];
+      const bars = h("div", "bars"); bars.innerHTML = `<i class="a" style="width:${(mine[i] + 1) / DOSES.length * 100}%"></i>` + (hn[i] === null ? "" : `<i class="m" style="width:${(hn[i] + 1) / DOSES.length * 100}%"></i>`);
+      const sm = h("small"); sm.textContent = "Toi : " + DOSES[mine[i]] + (hn[i] === null ? "" : " · Moi : " + DOSES[hn[i]]);
+      r.append(nm, bars, sm); sheet.appendChild(r);
+    });
+    sheet.appendChild(h("div", "lb-leg", "<span>Ta dose</span><span>Ma dose</span>"));
+    root.appendChild(sheet);
+    const acts = h("div", "av-acts lb-noprint"); const go = h("button", "av-btn main", "Découvrir l'ingrédient mystère ✨"); go.type = "button"; acts.appendChild(go); root.appendChild(acts);
+    sheet.scrollIntoView && !reduce && sum.scrollIntoView({ block: "start", behavior: "smooth" });
+    go.addEventListener("click", () => { acts.remove(); mystery(mine, hn, sheet); });
+  }
+
+  function mystery(mine, hn, sheet) {
+    const box = h("div", "lb-myst");
+    box.innerHTML = `<span class="fi" aria-hidden="true">🧪</span><h4></h4><p></p>`;
+    box.querySelector("h4").textContent = MYST_TITLE; box.querySelector("p").textContent = MYST;
+    root.appendChild(box);
+    const foot = h("div"); foot.style.cssText = "text-align:center;font-size:12.5px;font-style:italic;color:#80626A;border-top:1px dashed #EBD3CF;margin-top:8px;padding-top:8px";
+    foot.textContent = "Ingrédient mystère : toi et moi ❤️"; sheet.appendChild(foot);
+    box.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
+    later(() => { const r = box.getBoundingClientRect(); burst(r.left + r.width * .3, r.top + 40, 22); burst(r.left + r.width * .7, r.top + 40, 22); }, 400);
+    const acts = h("div", "av-acts lb-noprint");
+    const pr = h("button", "av-btn ghost", "🖨️ Imprimer notre recette"), dl = h("button", "av-btn ghost", "⬇️ Télécharger (.txt)"), again = h("button", "av-btn main", "Refaire une potion"); pr.type = dl.type = again.type = "button";
+    const note = h("p", "av-note lb-noprint"); note.setAttribute("role", "status");
+    pr.addEventListener("click", () => { note.textContent = "Impression en cours… si rien ne s'ouvre, utilise Ctrl/Cmd + P dans ton navigateur."; try { window.print(); } catch (e) {} });
+    dl.addEventListener("click", () => {
+      const lines = ["LE LABORATOIRE DE NOTRE COUPLE ❤️", ""];
+      INGREDIENTS.forEach((ing, i) => lines.push(ing[0] + " " + ing[1] + " — Toi : " + DOSES[mine[i]] + (hn[i] === null ? "" : " | Moi : " + DOSES[hn[i]])));
+      lines.push("", MYST_TITLE, MYST);
+      try {
+        const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" })); a.download = "notre-recette.txt";
+        document.body.appendChild(a); a.click(); a.remove(); note.textContent = "Recette téléchargée ❤️";
+      } catch (e) { note.textContent = "Le téléchargement n'a pas fonctionné : utilise plutôt l'impression."; }
+    });
+    again.addEventListener("click", start);
+    acts.append(pr, dl, again); root.append(acts, note);
+  }
+
+  window.showLaboratoire = function () {
+    clear(); run++;
+    root = window.avMount("lb");
+    root.appendChild(h("p", "av-kick", "Case 25"));
+    root.appendChild(h("div", "av-icons", "<span aria-hidden='true'>⚗️</span><span aria-hidden='true'>❤️</span><span aria-hidden='true'>🧪</span>"));
+    const t = h("h3", "av-title"); t.textContent = "Le laboratoire de notre couple ❤️"; root.appendChild(t);
+    root.appendChild(h("p", "av-text", N + " ingrédients représentent ce qui fait une belle relation. Dose chacun comme tu le ressens, puis nous comparerons nos deux recettes… et un dernier ingrédient, mystérieux, t'attend à la fin."));
+    const go = h("button", "av-btn main", "Entrer dans le laboratoire"); go.type = "button"; go.addEventListener("click", start);
+    const acts = h("div", "av-acts"); acts.appendChild(go); root.appendChild(acts);
+  };
+})();
 
