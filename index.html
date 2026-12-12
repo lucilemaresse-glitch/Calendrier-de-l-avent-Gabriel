@@ -1214,6 +1214,65 @@ footer { margin-top: 35px; color: var(--green); font-size: 13px; }
 .ch-btn-ko { background: var(--bad); color: #fff; }
 .ch-btn-ok, .ch-btn-ko { box-shadow: 0 6px 14px -8px rgba(0,0,0,.5); }
 @media (max-width: 420px) { .ch-q { font-size: 30px; } .ch-clock { width: 160px; height: 160px; } .ch-num { font-size: 70px; } }
+
+/* ---------- Case 24 : Mission spéciale, Noël approche ---------- */
+.mn { color: #FFF3E4; }
+.mn-stage { position: relative; overflow: hidden; border-radius: 26px; padding: 44px 14px 20px; background: radial-gradient(circle at 50% 0, #2B6150 0, transparent 60%), linear-gradient(180deg, #17402F, #0E2820 70%); box-shadow: 0 24px 40px -26px rgba(0,0,0,.8), inset 0 0 0 3px rgba(240,220,171,.35); }
+.mn-snow { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.mn-snow i { position: absolute; top: -12px; color: #fff; opacity: .85; font-style: normal; animation: mnFall linear infinite; }
+@keyframes mnFall { to { transform: translate3d(var(--dx, 20px), 105vh, 0) rotate(160deg); } }
+.mn-lights { position: absolute; left: 0; right: 0; top: 0; height: 40px; pointer-events: none; }
+.mn-lights::before { content: ""; position: absolute; left: -4%; right: -4%; top: -22px; height: 44px; border-bottom: 2px solid #5E8D77; border-radius: 50%; }
+.mn-lights b { position: absolute; width: 10px; height: 14px; border-radius: 50% 50% 55% 55%; animation: mnTw 1.6s ease-in-out infinite; box-shadow: 0 0 10px 2px currentColor; background: currentColor; }
+@keyframes mnTw { 50% { opacity: .35; transform: scale(.85); } }
+.mn-in { position: relative; z-index: 1; }
+.mn .av-kick { color: #F0DCAB; }
+.mn .av-title { color: #FFE3C4; text-shadow: 0 2px 10px rgba(0,0,0,.35); }
+.mn .av-text, .mn .av-note { color: #F6E7D6; }
+.mn .av-count { color: #CFE3D8; }
+.mn .av-bar { background: rgba(255,255,255,.18); }
+.mn .av-bar i { background: linear-gradient(90deg, #E85C6E, #F0DCAB); }
+.mn .av-btn.ghost { color: #F6E7D6; border-color: rgba(246,231,214,.4); }
+.mn .av-btn.ghost:hover:not(:disabled) { border-color: #F0DCAB; color: #fff; }
+.mn .av-btn.main { background: #C8374B; }
+.mn-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 12px auto; max-width: 480px; }
+.mn-opt { font: inherit; text-align: center; color: #3A1F26; background: #FFF8EE; border: 3px solid transparent; border-radius: 18px; padding: 14px 8px; min-height: 84px; cursor: pointer; display: grid; gap: 4px; place-items: center; font-weight: 800; font-size: 14.5px; line-height: 1.25; transition: transform .15s, border-color .2s, background .2s; touch-action: manipulation; box-shadow: 0 8px 14px -10px rgba(0,0,0,.7); }
+.mn-opt span { font-size: 28px; }
+.mn-opt small { font-weight: 600; color: #80626A; font-size: 12px; }
+.mn-opt:hover { transform: translateY(-2px); }
+.mn-opt.sel { border-color: #E3B85A; background: #FFE9C4; animation: mnSel .5s ease; }
+@keyframes mnSel { 40% { transform: scale(1.07) rotate(-1.5deg); } }
+.mn-opt.off { opacity: .45; }
+.mn-custom { max-width: 480px; margin: 6px auto; }
+.mn-custom input, .mn-wish { width: 100%; font: inherit; font-size: 16px; padding: 12px 14px; border-radius: 14px; border: 3px solid #E3B85A; background: #FFF8EE; color: #3A1F26; }
+.mn-wish { min-height: 120px; resize: vertical; line-height: 1.5; }
+.mn-gifts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-width: 460px; margin: 14px auto; }
+.mn-gift { position: relative; width: 100%; aspect-ratio: 1; border: 0; background: none; cursor: pointer; padding: 0; touch-action: manipulation; animation: mnBob 2.4s ease-in-out infinite; animation-delay: var(--d, 0s); }
+@keyframes mnBob { 50% { transform: translateY(-5px); } }
+.mn-gift .bx { position: absolute; left: 10%; right: 10%; bottom: 4%; height: 58%; background: var(--c); border-radius: 6px; box-shadow: 0 8px 14px -8px rgba(0,0,0,.7); }
+.mn-gift .bx::after { content: ""; position: absolute; left: 44%; width: 12%; top: 0; bottom: 0; background: #F0DCAB; }
+.mn-gift .lid { position: absolute; left: 4%; right: 4%; bottom: 58%; height: 22%; background: var(--c); border-radius: 6px; filter: brightness(1.12); transition: transform .6s cubic-bezier(.3,1.5,.5,1), opacity .5s .3s; transform-origin: 0 100%; z-index: 2; }
+.mn-gift .lid::after { content: ""; position: absolute; left: 44%; width: 12%; top: 0; bottom: 0; background: #F0DCAB; }
+.mn-gift .lid::before { content: "🎀"; position: absolute; left: 50%; top: -22px; transform: translateX(-50%); font-size: 26px; }
+.mn-gift .gl { position: absolute; left: 50%; bottom: 40%; transform: translateX(-50%) scale(0); font-size: 34px; transition: transform .6s .2s cubic-bezier(.3,1.6,.5,1); z-index: 1; }
+.mn-gift.open { animation: none; }
+.mn-gift.open .lid { transform: translate(-14%, -70%) rotate(-22deg); opacity: .0; }
+.mn-gift.open .gl { transform: translateX(-50%) translateY(-34px) scale(1.2); }
+.mn-gift.off { opacity: .35; animation: none; filter: grayscale(.4); }
+.mn-reveal { background: #FFF8EE; color: #3A1F26; border: 3px solid #E3B85A; border-radius: 20px; padding: 16px 16px; max-width: 460px; margin: 10px auto; font-weight: 800; font-size: 17px; animation: avIn .7s cubic-bezier(.3,1.2,.5,1) both; }
+.mn-reveal small { display: block; font-weight: 600; color: #80626A; font-size: 12.5px; margin-top: 4px; }
+.mn-msg { max-width: 540px; margin: 14px auto; background: #FFF8EE; color: #3A1F26; border: 3px solid #E3B85A; border-radius: 24px; padding: 24px 20px; font-size: 18px; line-height: 1.7; font-style: italic; text-wrap: pretty; animation: avIn .9s cubic-bezier(.3,1.2,.5,1) both; }
+.mn-recap { max-width: 480px; margin: 10px auto; display: grid; gap: 6px; text-align: left; }
+.mn-recap div { background: rgba(255,255,255,.1); border-radius: 12px; padding: 8px 12px; font-size: 14px; }
+.mn-recap b { color: #F0DCAB; display: block; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; }
+.mn-cd { max-width: 480px; margin: 12px auto; }
+.mn-cd p { margin: 0 0 6px; font-size: 13px; color: #CFE3D8; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
+.mn-cd .row { display: flex; gap: 8px; justify-content: center; }
+.mn-cd .u { background: rgba(255,255,255,.12); border: 2px solid rgba(240,220,171,.5); border-radius: 14px; padding: 8px 4px; min-width: 62px; }
+.mn-cd .u b { display: block; font-size: 26px; color: #fff; font-variant-numeric: tabular-nums; }
+.mn-cd .u span { font-size: 10.5px; text-transform: uppercase; letter-spacing: 1px; color: #F0DCAB; }
+@media (max-width: 420px) { .mn-gifts { gap: 8px; } .mn-cd .u { min-width: 54px; } .mn-cd .u b { font-size: 22px; } }
+@media (prefers-reduced-motion: reduce) { .mn-snow { display: none; } }
 </style>
 </head>
 <body>
@@ -1286,7 +1345,7 @@ const activities = [
   "", // case 21 : devine mes réponses
   "", // case 22 : défi des 5 secondes
   "Un dernier petit mot pour te rappeler combien tu comptes pour moi.",
-  "C'est la veille de Noël ! Ferme les yeux une seconde et pense à tout ce qu'on a déjà vécu ensemble. Demain, la dernière case t'attend. ❤️",
+  "", // case 24 : mission spéciale Noël
   "Joyeux Noël mon amour ! ❤️ Voici ta dernière surprise."
 ];
 
@@ -1395,6 +1454,10 @@ function openDay(day) {
     title.textContent = "Le labyrinthe de notre amour ❤️";
     modalContent.classList.add("wide");
     showMaze();
+  } else if (day === 24) {
+    title.textContent = "Mission spéciale : Noël approche ! 🎅";
+    modalContent.classList.add("wide", "notitle");
+    showMissionNoel();
   } else if (day === 22) {
     title.textContent = "Le défi des 5 secondes ⏱️❤️";
     modalContent.classList.add("wide", "notitle");
@@ -6456,6 +6519,165 @@ const PM_EMBEDDED = {
     root.appendChild(h("p", "av-text", "10 défis, de plus en plus amusants. Pour chacun, tu dois citer 3 éléments en seulement 5 secondes, à voix haute. Le jeu ne peut pas vérifier tes réponses : à toi de jouer honnêtement !"));
     const go = h("button", "av-btn main", "Commencer"); go.type = "button"; go.addEventListener("click", start);
     const acts = h("div", "av-acts"); acts.appendChild(go); root.appendChild(acts);
+  };
+})();
+
+
+/* =====================================================
+   CASE 24 : MISSION SPÉCIALE, NOËL APPROCHE ! 🎅
+   Modifie les choix ci-dessous (films, chansons, cadeaux mystères).
+===================================================== */
+(function () {
+  "use strict";
+  const { h, toTop, burst, burstAt, reduce } = window.AV;
+  const FILMS = [
+    ["🏠", "Maman, j'ai raté l'avion"], ["💌", "Love Actually"], ["💚", "Le Grinch"], ["🚂", "Le Pôle Express"], ["🧝", "Elf"], ["🎅", "Klaus"]
+  ];
+  const SONGS = [
+    ["💖", "All I Want for Christmas Is You"], ["🕊️", "Last Christmas"], ["🎅", "Santa Tell Me"], ["⭐", "Petit Papa Noël"], ["🔔", "Jingle Bell Rock"], ["❄️", "Let It Snow!"]
+  ];
+  /* Cadeaux mystères : ce que contient chaque boîte (à modifier à ta guise) */
+  const GIFTS = [
+    { c: "#C8374B", e: "🤗", t: "Bon pour un gros câlin de 10 minutes", s: "Valable à tout moment." },
+    { c: "#2F7D5B", e: "🍫", t: "Bon pour un moment gourmand à deux", s: "Chocolat chaud inclus." },
+    { c: "#3E5FA8", e: "🎬", t: "Bon pour une soirée film de ton choix", s: "Plaid et popcorn offerts." },
+    { c: "#B8892E", e: "💆", t: "Bon pour un petit massage", s: "À utiliser sans modération." },
+    { c: "#8E4DA0", e: "🍳", t: "Bon pour un petit-déjeuner câlin", s: "Servi avec le sourire." },
+    { c: "#D9703A", e: "💋", t: "Bon pour un baiser surprise", s: "Au moment où tu t'y attends le moins." }
+  ];
+  const FINAL = "Ça y est, mon amour… C'est déjà la dernière case de ton calendrier ! Demain, c'est Noël ! 🎄 J'espère que tu passeras une merveilleuse journée. Même si je ne peux pas forcément être à tes côtés à chaque instant, sache que je pense très fort à toi. Mon plus beau cadeau, c'est de t'avoir dans ma vie et de pouvoir continuer à écrire notre histoire ensemble. Joyeux réveillon, mon cœur. Je t'aime ! ❤️";
+  let run = 0, root, inner, tid = null;
+
+  const stopCd = () => { if (tid) { clearInterval(tid); tid = null; } };
+
+  function shell() {
+    root.innerHTML = "";
+    const st = h("div", "mn-stage");
+    const snow = h("div", "mn-snow"); snow.setAttribute("aria-hidden", "true");
+    if (!reduce) for (let i = 0; i < 34; i++) {
+      const s = h("i", "", i % 4 ? "❄" : "•"); s.style.left = Math.random() * 100 + "%"; s.style.fontSize = (8 + Math.random() * 12) + "px";
+      s.style.animationDuration = (7 + Math.random() * 8) + "s"; s.style.animationDelay = (-Math.random() * 12) + "s"; s.style.setProperty("--dx", (Math.random() * 60 - 30) + "px");
+      snow.appendChild(s);
+    }
+    const lights = h("div", "mn-lights"); lights.setAttribute("aria-hidden", "true");
+    const cols = ["#FF5A6E", "#FFD166", "#6FE3A1", "#6EC8FF"];
+    for (let i = 0; i < 14; i++) { const b = h("b"); const x = i / 13; b.style.left = "calc(" + (x * 96 + 1) + "% - 5px)"; b.style.top = (14 + 14 * Math.sin(Math.PI * x) - 14 * 0) + "px"; b.style.color = cols[i % 4]; b.style.animationDelay = (i * .23) + "s"; lights.appendChild(b); }
+    inner = h("div", "mn-in");
+    st.append(snow, lights, inner); root.appendChild(st);
+    toTop();
+  }
+  function head(step) {
+    const d = h("div");
+    d.innerHTML = `<p class="av-kick">Case 24 · Mission spéciale</p><div class="av-count"></div><div class="av-bar"><i></i></div>`;
+    d.querySelector(".av-count").textContent = "Étape " + step + " sur 4";
+    const b = d.querySelector(".av-bar i");
+    requestAnimationFrame(() => requestAnimationFrame(() => { b.style.width = ((step - 1) / 4 * 100) + "%"; }));
+    return d;
+  }
+
+  function start() { stopCd(); run++; shell(); film({}); }
+
+  /* étapes 1 et 2 : choix dans une liste + option « autre » */
+  function pick(step, g, key, icon, title, text, list, next) {
+    inner.innerHTML = ""; toTop();
+    inner.appendChild(head(step));
+    const t = h("h3", "av-title"); t.style.fontSize = "30px"; t.textContent = icon + " " + title; inner.appendChild(t);
+    inner.appendChild(h("p", "av-text", text));
+    const grid = h("div", "mn-grid"); inner.appendChild(grid);
+    const cust = h("div", "mn-custom"); cust.hidden = true;
+    const inp = h("input"); inp.type = "text"; inp.maxLength = 80; inp.placeholder = "Écris ton choix…"; inp.setAttribute("aria-label", "Ton choix"); cust.appendChild(inp);
+    inner.appendChild(cust);
+    const acts = h("div", "av-acts"); const go = h("button", "av-btn main", "Valider mon choix →"); go.type = "button"; go.disabled = true; acts.appendChild(go); inner.appendChild(acts);
+    let chosen = null;
+    const items = list.concat([["✍️", "Autre choix…"]]);
+    const btns = items.map((it, i) => {
+      const b = h("button", "mn-opt", `<span aria-hidden="true">${it[0]}</span>`); b.type = "button"; b.appendChild(document.createTextNode(it[1]));
+      b.addEventListener("click", () => {
+        chosen = i; btns.forEach(x => x.classList.toggle("sel", x === b)); const isC = i === list.length;
+        cust.hidden = !isC; if (isC) inp.focus();
+        go.disabled = isC ? !inp.value.trim() : false; burstAt(b, 6);
+      });
+      grid.appendChild(b); return b;
+    });
+    inp.addEventListener("input", () => { go.disabled = !inp.value.trim(); });
+    go.addEventListener("click", () => { g[key] = chosen === list.length ? inp.value.trim() : list[chosen][1]; next(g); });
+  }
+  const film = g => pick(1, g, "film", "🎄", "Notre film de Noël", "Quel film de Noël aimerais-tu regarder avec moi ?", FILMS, song);
+  const song = g => pick(2, g, "song", "🎶", "Notre chanson de Noël", "Quelle chanson représente notre Noël à deux ?", SONGS, gift);
+
+  function gift(g) {
+    const id = run;
+    inner.innerHTML = ""; toTop();
+    inner.appendChild(head(3));
+    const t = h("h3", "av-title"); t.style.fontSize = "30px"; t.textContent = "🎁 Ton cadeau mystère"; inner.appendChild(t);
+    inner.appendChild(h("p", "av-text", "Choisis le cadeau qui te fait le plus envie. Un seul, alors réfléchis bien !"));
+    const grid = h("div", "mn-gifts"); inner.appendChild(grid);
+    const zone = h("div"); inner.appendChild(zone);
+    const acts = h("div", "av-acts"); inner.appendChild(acts);
+    const bs = GIFTS.map((o, i) => {
+      const b = h("button", "mn-gift", `<span class="bx"></span><span class="lid"></span><span class="gl">${o.e}</span>`); b.type = "button";
+      b.style.setProperty("--c", o.c); b.style.setProperty("--d", (i * .25) + "s"); b.setAttribute("aria-label", "Cadeau mystère " + (i + 1));
+      b.addEventListener("click", () => {
+        bs.forEach(x => { x.disabled = true; if (x !== b) x.classList.add("off"); });
+        b.classList.add("open"); g.gift = o.e + " " + o.t; burstAt(b, 12);
+        setTimeout(() => {
+          if (id !== run) return;
+          const r = h("div", "mn-reveal"); r.textContent = o.e + " " + o.t; r.appendChild(h("small", "", o.s)); zone.appendChild(r);
+          const go = h("button", "av-btn main", "Continuer →"); go.type = "button"; go.addEventListener("click", () => wish(g)); acts.appendChild(go);
+        }, reduce ? 100 : 700);
+      });
+      grid.appendChild(b); return b;
+    });
+  }
+
+  function wish(g) {
+    inner.innerHTML = ""; toTop();
+    inner.appendChild(head(4));
+    const t = h("h3", "av-title"); t.style.fontSize = "30px"; t.textContent = "❤️ Ton vœu de Noël"; inner.appendChild(t);
+    inner.appendChild(h("p", "av-text", "Si tu pouvais faire un seul vœu pour nous deux à Noël, lequel serait-il ?"));
+    const ta = h("textarea", "mn-wish"); ta.maxLength = 400; ta.placeholder = "Écris ton vœu ici…"; ta.setAttribute("aria-label", "Ton vœu");
+    const box = h("div"); box.style.cssText = "max-width:480px;margin:10px auto"; box.appendChild(ta); inner.appendChild(box);
+    const acts = h("div", "av-acts"); const go = h("button", "av-btn main", "Faire mon vœu ✨"); go.type = "button"; go.disabled = true; acts.appendChild(go); inner.appendChild(acts);
+    ta.addEventListener("input", () => { go.disabled = !ta.value.trim(); });
+    go.addEventListener("click", () => { g.wish = ta.value.trim(); burstAt(go, 16); setTimeout(() => final(g), reduce ? 100 : 700); });
+  }
+
+  function final(g) {
+    const id = run;
+    inner.innerHTML = ""; toTop();
+    inner.appendChild(h("p", "av-kick", "Dernière étape"));
+    const t = h("h3", "av-title"); t.textContent = "Mission accomplie ! 🎅"; inner.appendChild(t);
+    const m = h("div", "mn-msg"); m.textContent = FINAL; inner.appendChild(m);
+    const cd = h("div", "mn-cd"); inner.appendChild(cd);
+    const recap = h("div", "mn-recap");
+    [["🎄 Notre film", g.film], ["🎶 Notre chanson", g.song], ["🎁 Ton cadeau", g.gift], ["❤️ Ton vœu", g.wish]].forEach(r => {
+      const d = h("div"); d.appendChild(h("b", "", r[0])); d.appendChild(document.createTextNode(r[1] || "—")); recap.appendChild(d);
+    });
+    inner.appendChild(recap);
+    const acts = h("div", "av-acts"), again = h("button", "av-btn ghost", "Recommencer la mission"); again.type = "button"; again.addEventListener("click", start); acts.appendChild(again); inner.appendChild(acts);
+    /* compte à rebours jusqu'à minuit (début du 25 décembre) */
+    const now0 = new Date(), target = new Date(now0.getFullYear(), 11, 25, 0, 0, 0);
+    const draw = () => {
+      if (id !== run || !root.isConnected) return stopCd();
+      const ms = target - new Date();
+      if (ms <= 0) { cd.innerHTML = "<p>🎄 Joyeux Noël, mon amour ! 🎄</p>"; stopCd(); return; }
+      const s = Math.floor(ms / 1000), v = [Math.floor(s / 86400), Math.floor(s % 86400 / 3600), Math.floor(s % 3600 / 60), s % 60], l = ["jours", "heures", "min", "sec"];
+      cd.innerHTML = "<p>⏳ Compte à rebours jusqu'à minuit</p><div class='row'>" + v.map((x, i) => `<div class="u"><b>${String(x).padStart(2, "0")}</b><span>${l[i]}</span></div>`).join("") + "</div>";
+    };
+    draw(); stopCd(); tid = setInterval(draw, 1000);
+    setTimeout(() => { if (id !== run) return; const r = m.getBoundingClientRect(); burst(r.left + r.width * .25, r.top + 30, 20); burst(r.left + r.width * .75, r.top + 30, 20); }, 300);
+  }
+
+  window.showMissionNoel = function () {
+    run++; stopCd();
+    root = window.avMount("mn");
+    shell();
+    inner.appendChild(h("p", "av-kick", "Case 24"));
+    inner.appendChild(h("div", "av-icons", "<span aria-hidden='true'>🎅</span><span aria-hidden='true'>🎄</span><span aria-hidden='true'>🎁</span>"));
+    const t = h("h3", "av-title"); t.textContent = "Mission spéciale : Noël approche ! 🎅"; inner.appendChild(t);
+    inner.appendChild(h("p", "av-text", "Avant le grand jour, une petite mission en 4 étapes pour se mettre dans l'ambiance de Noël : ton film, ta chanson, ton cadeau mystère et ton vœu."));
+    const go = h("button", "av-btn main", "Accepter la mission"); go.type = "button"; go.addEventListener("click", start);
+    const acts = h("div", "av-acts"); acts.appendChild(go); inner.appendChild(acts);
   };
 })();
 
