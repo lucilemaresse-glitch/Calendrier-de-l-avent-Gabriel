@@ -1273,6 +1273,145 @@ footer { margin-top: 35px; color: var(--green); font-size: 13px; }
 .mn-cd .u span { font-size: 10.5px; text-transform: uppercase; letter-spacing: 1px; color: #F0DCAB; }
 @media (max-width: 420px) { .mn-gifts { gap: 8px; } .mn-cd .u { min-width: 54px; } .mn-cd .u b { font-size: 22px; } }
 @media (prefers-reduced-motion: reduce) { .mn-snow { display: none; } }
+/* ---------- Case 23 : Une petite surprise rien que pour toi (vidéo) ---------- */
+.sv { --cream: #FFF8F0; --blush: #F9DDE2; --rose: #EFB0BC; --rose-d: #C95C74; --wine: #8E2A45; --gold: #C9A25B; --gold-l: #F0DCAB; --ink: #4A2B33; --soft: #8A6A72; position: relative; overflow: hidden; border-radius: 26px; padding: 28px 14px 36px; color: var(--ink); text-align: center; background: radial-gradient(circle at 20% 10%, #FFEFEA 0, transparent 45%), radial-gradient(circle at 85% 90%, var(--blush) 0, transparent 50%), var(--cream); font-family: inherit; }
+.sv > * { position: relative; z-index: 1; } .sv > .sv-bg { position: absolute; z-index: 0; }
+.sv *, .sv *::before, .sv *::after { box-sizing: border-box; }
+.sv-bg { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+.sv-bg span { position: absolute; bottom: -40px; color: var(--rose); opacity: 0; animation: svRise linear infinite; }
+@keyframes svRise { 0% { transform: translateY(0) rotate(0); opacity: 0; } 12% { opacity: .55; } 100% { transform: translateY(-110vh) rotate(25deg); opacity: 0; } }
+.sv-h1 { font-family: 'Great Vibes', cursive; font-weight: normal; font-size: clamp(38px, 9vw, 58px); line-height: 1.1; color: var(--wine); margin: 0 0 6px; text-wrap: balance; }
+.sv-say { font-family: 'Great Vibes', cursive; font-size: clamp(30px, 7vw, 40px); color: var(--rose-d); margin: 10px 0 18px; }
+.sv-kick { font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: var(--gold); font-weight: 800; margin: 0 0 6px; }
+.sv .sv-btn { font: inherit; font-weight: 800; font-size: 16px; color: #fff; background: linear-gradient(135deg, var(--rose-d), var(--wine)); border: 0; border-radius: 999px; padding: 14px 30px; min-height: 50px; cursor: pointer; box-shadow: 0 10px 22px -10px rgba(142,42,69,.8), inset 0 0 0 2px rgba(240,220,171,.6); transition: transform .15s, box-shadow .2s; touch-action: manipulation; }
+.sv-btn:hover { transform: translateY(-2px); }
+.sv-btn:active { transform: scale(.97); }
+.sv :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+.sv [hidden] { display: none !important; }
+.sv-fade { animation: svFadeUp .9s cubic-bezier(.2,.9,.3,1) both; }
+@keyframes svFadeUp { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
+
+/* Enveloppe */
+.sv-env { position: relative; width: min(280px, 72vw); aspect-ratio: 7/5; margin: 18px auto 6px; animation: svFloat 3.6s ease-in-out infinite; }
+@keyframes svFloat { 50% { transform: translateY(-8px); } }
+.sv-env .sv-back { position: absolute; inset: 0; background: #F4C9D1; border-radius: 10px; box-shadow: 0 22px 30px -18px rgba(142,42,69,.7); }
+.sv-env .sv-paper { position: absolute; left: 8%; right: 8%; top: 10%; bottom: 10%; background: #FFFCF6; border-radius: 6px; display: grid; place-items: center; font-size: 40px; transition: transform 1s .5s cubic-bezier(.3,1.2,.5,1); box-shadow: inset 0 0 0 2px var(--gold-l); }
+.sv-env .sv-front { position: absolute; inset: 0; border-radius: 10px; background: linear-gradient(135deg, transparent 49.5%, #EBA7B4 50%) left/51% 100% no-repeat, linear-gradient(225deg, transparent 49.5%, #EBA7B4 50%) right/51% 100% no-repeat, linear-gradient(#F7D3DA, #F7D3DA) bottom/100% 52% no-repeat; clip-path: polygon(0 0, 50% 52%, 100% 0, 100% 100%, 0 100%); }
+.sv-env .sv-flap { position: absolute; left: 0; right: 0; top: 0; height: 56%; background: #EBA7B4; clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: top; transition: transform .7s ease-in-out, z-index 0s .35s; z-index: 3; }
+.sv-env .sv-seal { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); width: 46px; height: 46px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #E67C92, var(--wine)); color: var(--gold-l); display: grid; place-items: center; font-size: 22px; z-index: 4; box-shadow: 0 4px 8px rgba(0,0,0,.25); transition: opacity .3s; }
+.sv-env.open { animation: none; }
+.sv-env.open .sv-flap { transform: rotateX(180deg); z-index: 1; }
+.sv-env.open .sv-seal { opacity: 0; }
+.sv-env.open .sv-paper { transform: translateY(-46%); z-index: 2; }
+
+/* Message intro */
+.sv-note { background: rgba(255,252,246,.85); border: 2px solid var(--gold-l); border-radius: 24px; padding: 22px 20px; box-shadow: 0 18px 34px -24px rgba(142,42,69,.7); font-size: 17px; line-height: 1.7; text-wrap: pretty; max-width: 540px; }
+.sv-note p { margin: 0; }
+
+/* Lecteur */
+.sv-player { width: 100%; margin: 22px 0 6px; padding: 12px; border-radius: 28px; background: linear-gradient(145deg, var(--gold-l), #fff 40%, var(--gold-l)); box-shadow: 0 26px 44px -26px rgba(142,42,69,.85), 0 0 0 3px #fff inset; position: relative; }
+.sv-player::before, .sv-player::after { content: "♥"; position: absolute; color: var(--rose-d); font-size: 22px; background: var(--cream); width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; box-shadow: 0 0 0 2px var(--gold-l); z-index: 2; }
+.sv-player::before { left: -10px; top: -10px; } .sv-player::after { right: -10px; bottom: 60px; }
+.sv-screen { position: relative; border-radius: 18px; overflow: hidden; background: #2b1218; aspect-ratio: 16/9; }
+.sv-screen video { width: 100%; height: 100%; display: block; object-fit: contain; background: #2b1218; }
+.sv-bigplay { position: absolute; inset: 0; margin: auto; width: 78px; height: 78px; border-radius: 50%; border: 0; background: rgba(255,248,240,.92); color: var(--rose-d); font-size: 30px; cursor: pointer; box-shadow: 0 0 0 8px rgba(255,255,255,.25); animation: svPulse 2s ease-in-out infinite; padding-left: 5px; }
+@keyframes svPulse { 50% { box-shadow: 0 0 0 16px rgba(255,255,255,.1); } }
+.sv-missing { position: absolute; inset: 0; display: grid; place-items: center; padding: 18px; color: var(--cream); font-size: 15px; line-height: 1.5; background: linear-gradient(160deg, #6B2234, #8E2A45); }
+.sv-missing b { font-family: 'Great Vibes', cursive; font-weight: normal; font-size: 30px; display: block; margin-bottom: 6px; }
+.sv-ctrl { display: flex; align-items: center; gap: 10px; padding: 12px 6px 4px; }
+.sv-ctrl button { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--gold); background: #fff; color: var(--wine); font-size: 18px; cursor: pointer; display: grid; place-items: center; touch-action: manipulation; }
+.sv-ctrl button:hover { background: var(--blush); }
+.sv-time { flex: none; font-size: 12px; font-weight: 800; color: var(--soft); min-width: 84px; font-variant-numeric: tabular-nums; }
+.sv input[type=range] { -webkit-appearance: none; appearance: none; background: transparent; height: 28px; cursor: pointer; margin: 0; min-width: 0; }
+.sv input[type=range]::-webkit-slider-runnable-track { height: 8px; border-radius: 8px; background: linear-gradient(90deg, var(--rose-d) var(--p, 0%), var(--blush) var(--p, 0%)); }
+.sv input[type=range]::-moz-range-track { height: 8px; border-radius: 8px; background: var(--blush); }
+.sv input[type=range]::-moz-range-progress { height: 8px; border-radius: 8px; background: var(--rose-d); }
+.sv input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; background: var(--gold); border: 3px solid #fff; margin-top: -6px; box-shadow: 0 2px 6px rgba(0,0,0,.3); }
+.sv input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--gold); border: 3px solid #fff; }
+.sv-seek { flex: 1; }
+.sv-vol { width: 80px; flex: none; }
+.sv-link { background: none; border: 0; font: inherit; font-size: 13px; color: var(--soft); text-decoration: underline; cursor: pointer; padding: 10px; }
+
+/* Petit mot */
+.sv-letter { margin-top: 18px; max-width: 560px; background: #FFFCF6; border: 2px solid var(--gold-l); border-radius: 26px; padding: 26px 22px; font-size: 18px; line-height: 1.75; box-shadow: 0 20px 38px -24px rgba(142,42,69,.8); position: relative; text-wrap: pretty; }
+.sv-letter::before { content: "♥"; position: absolute; top: -16px; left: 50%; transform: translateX(-50%); color: var(--rose-d); background: var(--cream); border: 2px solid var(--gold-l); width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-size: 16px; }
+.sv-letter p { margin: 0; font-style: italic; }
+.sv-letter .sv-sig { font-family: 'Great Vibes', cursive; font-style: normal; font-size: 34px; color: var(--rose-d); margin-top: 12px; }
+.sv-fx { position: fixed; pointer-events: none; z-index: 50; font-size: 22px; }
+@media (max-width: 480px) { .sv-time { display: none; } .sv-vol { width: 64px; } .sv-player { padding: 9px; } .sv-letter { font-size: 17px; padding: 24px 16px; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-duration: .01s !important; } .sv-bg { display: none; } }
+.sv-missing { overflow: auto; }
+.sv-missing { padding: 12px; font-size: 13.5px; }
+.sv-missing b { font-size: 26px; }
+
+/* ---------- Case 25 : Le laboratoire de notre couple ---------- */
+.lb { --lab: #B04A8E; --lab2: #7C3270; --mint: #CDEBDD; }
+.lb .av-title { color: var(--lab2); }
+.lb .av-kick { color: var(--lab); }
+.lb-bar { position: sticky; top: -1px; z-index: 6; background: rgba(255,252,249,.96); border-radius: 0 0 18px 18px; padding: 8px 10px; display: flex; align-items: center; gap: 12px; box-shadow: 0 8px 14px -12px rgba(124,50,112,.6); margin: 0 -4px 8px; backdrop-filter: blur(4px); }
+.lb-mini { position: relative; flex: none; width: 34px; height: 46px; }
+.lb-fl { position: relative; width: 100%; height: 100%; }
+.lb-fl::before { content: ""; position: absolute; left: 34%; right: 34%; top: 0; height: 30%; border: 3px solid var(--lab2); border-bottom: 0; border-radius: 4px 4px 0 0; background: #fff; }
+.lb-fl .gl { position: absolute; left: 0; right: 0; bottom: 0; height: 74%; border: 3px solid var(--lab2); border-radius: 8px 8px 16px 16px; background: #fff; overflow: hidden; }
+.lb-fl .lq { position: absolute; left: 0; right: 0; bottom: 0; height: var(--h, 0%); background: linear-gradient(180deg, #F08CB8, #B04A8E); transition: height .6s cubic-bezier(.3,1.3,.5,1); }
+.lb-info { flex: 1; text-align: left; font-size: 13px; font-weight: 800; color: var(--lab2); }
+.lb-info .av-bar { margin: 4px 0 0; }
+.lb-list { display: grid; gap: 10px; margin: 10px auto; max-width: 520px; }
+.lb-card { background: var(--paper); border: 2px solid var(--ln); border-radius: 18px; padding: 12px 12px 10px; text-align: left; transition: border-color .25s, background .25s; }
+.lb-card.done { border-color: var(--pk2); background: #FFF4F6; }
+.lb-hd { display: flex; align-items: center; gap: 10px; }
+.lb-ico { font-size: 30px; flex: none; }
+.lb-hd b { display: block; color: var(--lab2); font-size: 16px; }
+.lb-hd small { color: var(--soft); font-size: 12.5px; }
+.lb-doses { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin: 10px 0 4px; }
+.lb-d { font: inherit; height: 44px; border-radius: 10px; border: 2px solid var(--ln); background: #fff; cursor: pointer; padding: 5px 0; display: flex; align-items: flex-end; justify-content: center; touch-action: manipulation; transition: transform .15s, border-color .2s, background .2s; }
+.lb-d i { display: block; width: 46%; background: var(--pk2); border-radius: 3px; }
+.lb-d:hover { border-color: var(--lab); }
+.lb-d.on { background: var(--lab); border-color: var(--lab2); transform: scale(1.06); }
+.lb-d.on i { background: #fff; }
+.lb-dl { min-height: 20px; font-size: 13px; font-weight: 800; color: var(--lab); text-align: center; }
+.lb-mix { position: relative; height: 270px; margin: 10px auto; max-width: 320px; }
+.lb-big { position: absolute; left: 50%; bottom: 10px; width: 120px; height: 170px; transform: translateX(-50%); }
+.lb-big .lb-fl::before { border-width: 5px; }
+.lb-big .lb-fl .gl { border-width: 5px; border-radius: 12px 12px 36px 36px; }
+.lb-big.shake { animation: lbShake .5s ease-in-out infinite; }
+@keyframes lbShake { 25% { transform: translateX(-50%) rotate(-7deg); } 75% { transform: translateX(-50%) rotate(7deg); } }
+.lb-fly { position: absolute; font-size: 30px; z-index: 2; }
+.lb-row { display: grid; grid-template-columns: 1fr; gap: 4px; background: var(--paper); border: 2px solid var(--ln); border-radius: 16px; padding: 10px 12px; text-align: left; animation: avIn .6s cubic-bezier(.3,1.2,.5,1) both; }
+.lb-row.same { border-color: #86C9A2; background: #EEF9F2; }
+.lb-row.diff { border-color: #E9BE85; background: #FFF6E8; }
+.lb-row .t { display: flex; align-items: center; gap: 8px; font-weight: 800; color: var(--lab2); }
+.lb-row .t span.b { margin-left: auto; font-size: 12px; padding: 3px 10px; border-radius: 999px; background: #fff; border: 2px solid currentColor; }
+.lb-row.same .b { color: var(--good); } .lb-row.diff .b { color: #B7702A; } .lb-row.na .b { color: var(--soft); }
+.lb-row .d { font-size: 13.5px; display: flex; gap: 6px; flex-wrap: wrap; }
+.lb-row .d em { font-style: normal; color: var(--soft); font-weight: 700; }
+.lb-sum { max-width: 520px; margin: 14px auto 6px; text-align: left; display: grid; gap: 10px; }
+.lb-box { background: #FFF8FB; border: 2px solid var(--pk2); border-radius: 18px; padding: 12px 14px; font-size: 14.5px; line-height: 1.5; }
+.lb-box h4 { margin: 0 0 6px; font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--lab); }
+.lb-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.lb-chips span { background: #fff; border: 2px solid var(--pk2); border-radius: 999px; padding: 3px 10px; font-size: 13px; font-weight: 700; }
+.lb-sheet { max-width: 520px; margin: 14px auto; background: #FFFDF8; border: 3px double var(--gold, #C9A25B); border-radius: 18px; padding: 16px 14px; text-align: left; }
+.lb-sheet h4 { font-family: 'Great Vibes', cursive; font-weight: normal; font-size: 30px; text-align: center; color: var(--lab2); margin: 0 0 8px; }
+.lb-sr { display: grid; grid-template-columns: 1.2fr 1fr; gap: 2px 10px; align-items: center; padding: 6px 0; border-top: 1px dashed var(--ln); font-size: 13px; }
+.lb-sr b { color: var(--lab2); }
+.lb-sr .bars { display: grid; gap: 3px; }
+.lb-sr .bars i { display: block; height: 7px; border-radius: 6px; }
+.lb-sr .bars .a { background: var(--lab); } .lb-sr .bars .m { background: #D9A441; }
+.lb-sr small { grid-column: 1 / -1; color: var(--soft); }
+.lb-leg { display: flex; gap: 12px; justify-content: center; font-size: 12px; color: var(--soft); font-weight: 700; margin-top: 6px; }
+.lb-leg span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; background: var(--lab); } .lb-leg span + span::before { background: #D9A441; }
+.lb-myst { max-width: 520px; margin: 18px auto 6px; border-radius: 24px; padding: 22px 16px; background: radial-gradient(circle at 50% 0, #6B3A8C, #2D1747); color: #FFF3E4; animation: avIn 1s cubic-bezier(.3,1.2,.5,1) both; box-shadow: 0 0 0 3px #E8C873 inset, 0 0 30px 4px rgba(232,200,115,.45); }
+.lb-myst .fi { font-size: 62px; display: block; animation: lbGlow 2s ease-in-out infinite; }
+@keyframes lbGlow { 50% { transform: scale(1.12) rotate(4deg); filter: drop-shadow(0 0 14px #FFD97A); } }
+.lb-myst h4 { margin: 6px 0 10px; font-size: 13px; letter-spacing: 2px; text-transform: uppercase; color: #FFD97A; }
+.lb-myst p { margin: 0; font-size: 17px; line-height: 1.7; font-style: italic; text-wrap: pretty; }
+.lb-noprint-note { font-size: 12px; color: var(--soft); }
+@media (max-width: 420px) { .lb-doses { gap: 4px; } .lb-d { height: 40px; } }
+@media print {
+  .lb-noprint, .lb-bar { display: none !important; }
+  .lb-sheet { margin: 8mm auto; break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .lb-myst { box-shadow: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
 </style>
 </head>
 <body>
@@ -1344,9 +1483,9 @@ const activities = [
   "", // case 20 : quiz du couple
   "", // case 21 : devine mes réponses
   "", // case 22 : défi des 5 secondes
-  "Un dernier petit mot pour te rappeler combien tu comptes pour moi.",
+  "", // case 23 : petite surprise vidéo
   "", // case 24 : mission spéciale Noël
-  "Joyeux Noël mon amour ! ❤️ Voici ta dernière surprise."
+  "" // case 25 : le laboratoire de notre couple
 ];
 
 /* =====================================================
@@ -1454,6 +1593,14 @@ function openDay(day) {
     title.textContent = "Le labyrinthe de notre amour ❤️";
     modalContent.classList.add("wide");
     showMaze();
+  } else if (day === 23) {
+    title.textContent = "Une petite surprise rien que pour toi ❤️";
+    modalContent.classList.add("wide", "notitle");
+    showSurprise();
+  } else if (day === 25) {
+    title.textContent = "Le laboratoire de notre couple ❤️";
+    modalContent.classList.add("wide", "notitle");
+    showLaboratoire();
   } else if (day === 24) {
     title.textContent = "Mission spéciale : Noël approche ! 🎅";
     modalContent.classList.add("wide", "notitle");
@@ -1584,14 +1731,15 @@ const hiddenWords = [
   { word: "BRAYDUNES", label: "Bray-Dunes" },
   { word: "AOUT", label: "Août" },
   { word: "VISIO", label: "Visio" },
-  { word: "PLAGE", label: "Plage" },
-  { word: "CINEMA", label: "Cinéma" },
-  { word: "THOUSANDYEARS", label: "Thousand Years" },
-  { word: "RIRE", label: "Rire" }
+  { word: "RETROUVAILLE", label: "Retrouvaille" },
+  { word: "VACANCES", label: "Vacances" },
+  { word: "DISTANCE", label: "Distance" },
+  { word: "TRAIN", label: "Train" },
+  { word: "AMOUR", label: "Amour" }
 ];
 
 const gridSize = 15;
-const GAME_KEY = "advent-melimelo-v1";
+const GAME_KEY = "advent-melimelo-v2";
 let gameBoard = [];
 let foundWords = [];
 let firstLetter = null;
@@ -6678,6 +6826,368 @@ const PM_EMBEDDED = {
     inner.appendChild(h("p", "av-text", "Avant le grand jour, une petite mission en 4 étapes pour se mettre dans l'ambiance de Noël : ton film, ta chanson, ton cadeau mystère et ton vœu."));
     const go = h("button", "av-btn main", "Accepter la mission"); go.type = "button"; go.addEventListener("click", start);
     const acts = h("div", "av-acts"); acts.appendChild(go); inner.appendChild(acts);
+  };
+})();
+
+
+/* =====================================================
+   CASE 23 : UNE PETITE SURPRISE RIEN QUE POUR TOI ❤️ (vidéo)
+===================================================== */
+(function () {
+  "use strict";
+/* =====================================================================
+   ✨ COMMENT AJOUTER TA VIDÉO ✨
+   1. Mets ton fichier vidéo (.mp4 conseillé) dans le MÊME dossier que cette page.
+   2. Écris son nom exact ci-dessous, entre les guillemets.
+   3. Garde les deux fichiers ensemble quand tu les envoies / les ouvres.
+   ===================================================================== */
+  const VIDEO_SRC = "ma-video.mp4";   // 👈 REMPLACE par le nom de ton fichier
+  const VIDEO_POSTER = "";             // (facultatif) une photo affichée avant la lecture, ex. "photo.jpg"
+
+  let run = 0, root, guard = null;
+  const HTML = `
+
+  <!-- ÉTAPE 1 : l'enveloppe -->
+  <section data-id="s1">
+    <p class="sv-kick">Case 23 · Pour toi</p>
+    <h1 class="sv-h1">Une petite surprise rien que pour toi ❤️</h1>
+    <div class="sv-env" data-id="env" aria-hidden="true"><div class="sv-back"></div><div class="sv-paper">💌</div><div class="sv-front"></div><div class="sv-flap"></div><div class="sv-seal">♥</div></div>
+    <p class="sv-say">J'ai quelque chose à te dire… ❤️</p>
+    <button class="sv-btn" data-id="open" type="button">Découvrir ma surprise</button>
+  </section>
+
+  <!-- ÉTAPE 2 : message d'introduction -->
+  <section data-id="s2" hidden>
+    <div class="sv-note sv-fade"><p>Pour une fois, je ne vais pas t'écrire un message… Je préfère que tu m'écoutes et que tu me regardes. J'ai enregistré quelque chose spécialement pour toi. Alors installe-toi confortablement et profite de ces quelques minutes. ❤️</p></div>
+  </section>
+
+  <!-- ÉTAPE 3 : le lecteur vidéo -->
+  <section data-id="s3" hidden style="width:100%">
+    <div class="sv-player sv-fade">
+      <div class="sv-screen">
+
+        <!-- ===================================================================
+             ✨ ICI : TA VIDÉO ✨
+             Mets simplement le nom de ton fichier dans VIDEO_SRC (voir le <script>
+             tout en bas de la page). La vidéo se lit directement dans la page.
+             =================================================================== -->
+        <video data-id="video" playsinline preload="metadata"></video>
+
+        <button class="sv-bigplay" data-id="bigplay" type="button" aria-label="Lire la vidéo">▶</button>
+        <div class="sv-missing" data-id="missing" hidden><div><b>Ta vidéo apparaîtra ici ❤️</b>Ajoute ton fichier vidéo à côté de cette page, puis indique son nom dans <code>VIDEO_SRC</code> (en bas du fichier).</div></div>
+      </div>
+      <div class="sv-ctrl">
+        <button data-id="pp" type="button" aria-label="Lecture / pause">▶</button>
+        <input data-id="seek" class="sv-seek" type="range" min="0" max="1000" value="0" aria-label="Avancer dans la vidéo">
+        <span class="sv-time" data-id="time">0:00 / 0:00</span>
+        <button data-id="mute" type="button" aria-label="Couper ou remettre le son">🔊</button>
+        <input data-id="vol" class="sv-vol" type="range" min="0" max="100" value="100" aria-label="Volume">
+        <button data-id="fs" type="button" aria-label="Plein écran">⛶</button>
+      </div>
+    </div>
+    <div data-id="after" hidden>
+      <button class="sv-btn sv-fade" data-id="read" type="button">Lire mon petit mot</button>
+    </div>
+    <button class="sv-link" data-id="skip" type="button" hidden>J'ai terminé de regarder la vidéo</button>
+  </section>
+
+  <!-- ÉTAPE 4 : le petit mot -->
+  <section data-id="s4" hidden>
+    <div class="sv-letter sv-fade">
+      <p>J'espère que cette petite vidéo t'aura fait plaisir. Je voulais simplement prendre le temps de te dire les choses autrement, avec ma voix et mon sourire. Tu comptes énormément pour moi et je suis vraiment heureuse que nos chemins se soient croisés. J'ai hâte de continuer à partager plein de beaux moments avec toi et de construire encore de nombreux souvenirs. Je t'aime fort. ❤️</p>
+    </div>
+  </section>
+
+`;
+  function init(id) {
+  const $ = id => root.querySelector('[data-id="' + id + '"]');
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const v = $("video");
+
+  /* cœurs qui montent doucement */
+  if (!reduce) {
+    const bg = $("bg"), sym = ["♥", "✦", "♥", "✧"];
+    for (let i = 0; i < 16; i++) {
+      const s = document.createElement("span");
+      s.textContent = sym[i % 4]; s.style.left = Math.random() * 100 + "%";
+      s.style.fontSize = (12 + Math.random() * 18) + "px";
+      s.style.animationDuration = (11 + Math.random() * 12) + "s"; s.style.animationDelay = (-Math.random() * 20) + "s";
+      if (i % 4 === 1 || i % 4 === 3) s.style.color = "#C9A25B";
+      bg.appendChild(s);
+    }
+  }
+  function burst(el, n) {
+    if (reduce || !el) return;
+    const r = el.getBoundingClientRect();
+    for (let i = 0; i < n; i++) {
+      const p = document.createElement("span"); p.className = "sv-fx"; p.textContent = i % 3 ? "❤️" : "✨";
+      p.style.left = (r.left + r.width / 2) + "px"; p.style.top = (r.top + r.height / 2) + "px"; document.body.appendChild(p);
+      const a = Math.random() * 6.28, d = 60 + Math.random() * 120;
+      p.animate([{ transform: "translate(-50%,-50%) scale(.4)", opacity: 1 }, { transform: `translate(calc(-50% + ${Math.cos(a) * d}px), calc(-50% + ${Math.sin(a) * d - 40}px)) scale(1.1)`, opacity: 0 }], { duration: 1200 + Math.random() * 600, easing: "ease-out" }).onfinish = () => p.remove();
+    }
+  }
+
+  /* ---- Étapes ---- */
+  $("open").addEventListener("click", () => {
+    $("open").disabled = true;
+    $("env").classList.add("open"); burst($("env"), 14);
+    setTimeout(() => {
+      $("s1").hidden = true; $("s2").hidden = false;
+      setTimeout(() => { $("s3").hidden = false; $("s3").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" }); }, reduce ? 100 : 2200);
+    }, reduce ? 100 : 1700);
+  });
+
+  const showAfter = () => { $("after").hidden = false; $("skip").hidden = true; };
+  $("read").addEventListener("click", () => {
+    $("after").hidden = true; $("s4").hidden = false; burst($("s4"), 18);
+    $("s4").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+  });
+  $("skip").addEventListener("click", showAfter);
+
+  /* ---- Lecteur ---- */
+  const fmt = t => { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); };
+  const fill = (el, pct) => el.style.setProperty("--p", pct + "%");
+  let ready = false;
+  function setSrc() {
+    if (!VIDEO_SRC) { missing(); return; }
+    v.src = VIDEO_SRC; if (VIDEO_POSTER) v.poster = VIDEO_POSTER;
+  }
+  function missing() { $("missing").hidden = false; $("bigplay").hidden = true; ["pp", "seek", "mute", "vol", "fs"].forEach(i => $(i).disabled = true); showAfter(); }
+  v.addEventListener("error", missing);
+  v.addEventListener("loadedmetadata", () => { ready = true; $("time").textContent = "0:00 / " + fmt(v.duration); });
+  const toggle = () => { if (!ready && !v.src) return; v.paused ? v.play().catch(() => {}) : v.pause(); };
+  $("pp").addEventListener("click", toggle); $("bigplay").addEventListener("click", toggle); v.addEventListener("click", toggle);
+  v.addEventListener("play", () => { $("pp").textContent = "❚❚"; $("bigplay").hidden = true; $("skip").hidden = $("after").hidden ? false : true; });
+  v.addEventListener("pause", () => { $("pp").textContent = "▶"; if (!v.ended) $("bigplay").hidden = false; });
+  v.addEventListener("ended", () => { $("pp").textContent = "▶"; $("bigplay").hidden = false; showAfter(); burst($("pp"), 12); });
+  v.addEventListener("timeupdate", () => {
+    const d = v.duration || 0, p = d ? v.currentTime / d * 1000 : 0;
+    $("seek").value = p; fill($("seek"), p / 10); $("time").textContent = fmt(v.currentTime) + " / " + fmt(d);
+  });
+  $("seek").addEventListener("input", e => { if (v.duration) v.currentTime = e.target.value / 1000 * v.duration; fill($("seek"), e.target.value / 10); });
+  const syncVol = () => { $("vol").value = v.muted ? 0 : v.volume * 100; fill($("vol"), $("vol").value); $("mute").textContent = v.muted || v.volume === 0 ? "🔇" : "🔊"; };
+  $("vol").addEventListener("input", e => { v.volume = e.target.value / 100; v.muted = v.volume === 0; syncVol(); });
+  $("mute").addEventListener("click", () => { v.muted = !v.muted; if (!v.muted && v.volume === 0) v.volume = .6; syncVol(); });
+  $("fs").addEventListener("click", () => {
+    const box = root.querySelector(".sv-screen");
+    if (v.webkitEnterFullscreen && !box.requestFullscreen) { v.webkitEnterFullscreen(); return; }   // iPhone
+    document.fullscreenElement ? document.exitFullscreen() : box.requestFullscreen && box.requestFullscreen();
+  });
+  fill($("seek"), 0); syncVol(); setSrc();
+
+    /* coupe la vidéo si la fenêtre est fermée */
+    if (guard) clearInterval(guard);
+    guard = setInterval(() => { if (id !== run || !root.isConnected) { clearInterval(guard); guard = null; if (!root.isConnected) v.pause(); return; } if (root.offsetParent === null && !v.paused) v.pause(); }, 700);
+  }
+  window.showSurprise = function () {
+    run++;
+    root = window.avMount("sv");
+    root.innerHTML = '<div class="sv-bg" data-id="bg" aria-hidden="true"></div>' + HTML;
+    init(run);
+  };
+})();
+
+
+/* =====================================================
+   CASE 25 : LE LABORATOIRE DE NOTRE COUPLE ❤️
+===================================================== */
+(function () {
+  "use strict";
+  const { h, toTop, burst, burstAt, reduce, sel } = window.AV;
+
+  const DOSES = ["Une petite goutte", "Une cuillère à café", "Une cuillère à soupe", "Un grand verre", "Une louche", "Un flacon entier", "Une quantité illimitée"];
+  const INGREDIENTS = [
+    ["❤️", "Amour", "Le sentiment qui nous unit"], ["😂", "Rires", "Nos fous rires"], ["🤝", "Complicité", "Notre connexion"],
+    ["🤪", "Folie", "Notre grain de folie"], ["🔐", "Confiance", "Pouvoir compter l'un sur l'autre"], ["🫂", "Tendresse", "Les gestes doux"],
+    ["🌍", "Aventure", "Les expériences à partager"], ["💬", "Communication", "Se parler et s'écouter"], ["🌟", "Respect", "Accepter l'autre"],
+    ["🕊️", "Liberté", "Rester soi-même"], ["🌱", "Soutien", "Grandir ensemble"], ["🍓", "Douceur", "Les petits plaisirs partagés"]
+  ];
+  /* ======================================================================
+     MES DOSAGES À COMPLÉTER  (ma propre recette, cachée jusqu'à la fin)
+     Pour chaque ingrédient, remplace null par le numéro de ma dose :
+       0 = Une petite goutte      1 = Une cuillère à café   2 = Une cuillère à soupe
+       3 = Un grand verre         4 = Une louche            5 = Un flacon entier
+       6 = Une quantité illimitée
+     Exemple :  "Amour": 6,
+     Tant qu'un dosage est null, il est affiché « à compléter » et n'est pas comparé.
+     ====================================================================== */
+  const MES_DOSAGES = {
+    "Amour": null, "Rires": null, "Complicité": null, "Folie": null, "Confiance": null, "Tendresse": null,
+    "Aventure": null, "Communication": null, "Respect": null, "Liberté": null, "Soutien": null, "Douceur": null
+  };
+  const MYST_TITLE = "L'ingrédient mystère : toi et moi ❤️";
+  const MYST = "Il y a un ingrédient que nous ne pouvons pas mesurer, ni remplacer, ni fabriquer séparément. C'est simplement toi et moi. Parce qu'au fond, même avec toutes les meilleures doses du monde, c'est notre rencontre qui rend cette recette unique.";
+  const her = i => { const v = MES_DOSAGES[INGREDIENTS[i][1]]; return Number.isInteger(v) && v >= 0 && v < DOSES.length ? v : null; };
+  const N = INGREDIENTS.length;
+  let run = 0, root, timers = [];
+  const later = (fn, ms) => { const id = run; const t = setTimeout(() => { if (id === run && root.isConnected) fn(); }, reduce ? Math.min(ms, 60) : ms); timers.push(t); };
+  const clear = () => { timers.forEach(clearTimeout); timers = []; };
+
+  const flask = () => h("div", "lb-fl", '<div class="gl"><div class="lq"></div></div>');
+
+  function start() { clear(); run++; dosing(new Array(N).fill(null)); }
+
+  function dosing(mine) {
+    root.innerHTML = ""; toTop();
+    const bar = h("div", "lb-bar");
+    const mini = h("div", "lb-mini"); const fl = flask(); mini.appendChild(fl);
+    const info = h("div", "lb-info", '<span></span><div class="av-bar"><i></i></div>');
+    bar.append(mini, info); root.appendChild(bar);
+    const head = h("div");
+    head.innerHTML = `<p class="av-kick">Case 25 · Étape 1</p><h3 class="av-title" style="font-size:32px;margin-bottom:4px">Dose ta potion ❤️</h3>`;
+    head.appendChild(h("p", "av-note", "Pour chaque ingrédient, choisis la quantité que tu ajouterais. Il n'y a ni bonne ni mauvaise réponse : dose selon ce qui représente notre couple pour toi."));
+    root.appendChild(head);
+    const list = h("div", "lb-list"); root.appendChild(list);
+    const acts = h("div", "av-acts"); const go = h("button", "av-btn main", "Valider ma recette ⚗️"); go.type = "button"; go.disabled = true; acts.appendChild(go); root.appendChild(acts);
+    const upd = () => {
+      const n = mine.filter(x => x !== null).length;
+      info.querySelector("span").textContent = n + " / " + N + " ingrédients dosés";
+      info.querySelector(".av-bar i").style.width = (n / N * 100) + "%";
+      const vals = mine.filter(x => x !== null); const avg = vals.length ? vals.reduce((a, b) => a + b + 1, 0) / vals.length / DOSES.length : 0;
+      fl.style.setProperty("--h", Math.round(avg * 100) + "%");
+      go.disabled = n < N;
+    };
+    INGREDIENTS.forEach((ing, i) => {
+      const c = h("div", "lb-card");
+      const hd = h("div", "lb-hd"); hd.innerHTML = `<span class="lb-ico" aria-hidden="true"></span><div><b></b><small></small></div>`;
+      hd.querySelector(".lb-ico").textContent = ing[0]; hd.querySelector("b").textContent = ing[1]; hd.querySelector("small").textContent = ing[2];
+      const row = h("div", "lb-doses"); row.setAttribute("role", "radiogroup"); row.setAttribute("aria-label", "Dose de " + ing[1]);
+      const lab = h("div", "lb-dl", "Choisis une dose");
+      const bs = DOSES.map((d, k) => {
+        const b = h("button", "lb-d", `<i style="height:${18 + k * 13}%"></i>`); b.type = "button"; b.setAttribute("role", "radio"); b.setAttribute("aria-label", d); b.setAttribute("aria-checked", "false"); b.title = d;
+        b.addEventListener("click", () => {
+          mine[i] = k; bs.forEach((x, j) => { x.classList.toggle("on", j === k); x.setAttribute("aria-checked", String(j === k)); });
+          lab.textContent = d; c.classList.add("done"); burstAt(b, 3); upd();
+        });
+        row.appendChild(b); return b;
+      });
+      c.append(hd, row, lab); list.appendChild(c);
+    });
+    go.addEventListener("click", () => mixing(mine));
+    upd();
+  }
+
+  function mixing(mine) {
+    const id = run;
+    root.innerHTML = ""; toTop();
+    root.appendChild(h("p", "av-kick", "Étape 2"));
+    const t = h("h3", "av-title"); t.textContent = "On mélange tous les ingrédients… ⚗️"; root.appendChild(t);
+    const stage = h("div", "lb-mix"); const big = h("div", "lb-big"); const fl = flask(); big.appendChild(fl); stage.appendChild(big); root.appendChild(stage);
+    root.appendChild(h("p", "av-note", "Ta recette est en train de se préparer…"));
+    const vals = mine.map(x => x + 1), avg = vals.reduce((a, b) => a + b, 0) / N / DOSES.length;
+    setTimeout(() => fl.style.setProperty("--h", Math.round(Math.max(.25, avg) * 100) + "%"), 100);
+    if (!reduce) {
+      INGREDIENTS.forEach((ing, i) => {
+        const s = h("span", "lb-fly", ing[0]); s.setAttribute("aria-hidden", "true"); stage.appendChild(s);
+        const a = i / N * Math.PI * 2, x0 = 160 + Math.cos(a) * 130, y0 = 120 + Math.sin(a) * 90;
+        s.animate([{ left: x0 + "px", top: y0 + "px", opacity: 0, transform: "scale(.5)" }, { left: x0 + "px", top: y0 + "px", opacity: 1, transform: "scale(1)", offset: .2 }, { left: "150px", top: "170px", opacity: 0, transform: "scale(.3)" }], { duration: 1500, delay: i * 130, easing: "ease-in", fill: "both" });
+      });
+      later(() => big.classList.add("shake"), 1700);
+    }
+    later(() => { const r = big.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + 40, 26); }, reduce ? 50 : 3000);
+    later(() => compare(mine), reduce ? 100 : 3400);
+  }
+
+  function compare(mine) {
+    const id = run;
+    root.innerHTML = ""; toTop();
+    root.appendChild(h("p", "av-kick", "Étape 3"));
+    const t = h("h3", "av-title"); t.textContent = "Nos deux recettes ❤️"; root.appendChild(t);
+    const hn = INGREDIENTS.map((_, i) => her(i));
+    const filled = hn.filter(x => x !== null).length;
+    root.appendChild(h("p", "av-note", filled ? "Voici ma recette, dévoilée ingrédient par ingrédient. Même dose ou doses différentes ?" : "Mes dosages ne sont pas encore renseignés : voici ta recette en attendant la mienne. 😉"));
+    const list = h("div", "lb-list"); root.appendChild(list);
+    const same = [], diff = [];
+    const per = reduce ? 40 : 420;
+    INGREDIENTS.forEach((ing, i) => {
+      later(() => {
+        const r = h("div", "lb-row");
+        const m = hn[i], y = mine[i];
+        let badge;
+        if (m === null) { r.classList.add("na"); badge = "À compléter"; }
+        else if (m === y) { r.classList.add("same"); badge = "✅ Même dose"; same.push(i); }
+        else { r.classList.add("diff"); badge = "💬 Doses différentes"; diff.push(i); }
+        r.innerHTML = `<div class="t"><span></span><span class="n"></span><span class="b"></span></div><div class="d"><span class="y"></span><span class="m"></span></div>`;
+        r.querySelector(".t span").textContent = ing[0]; r.querySelector(".n").textContent = ing[1]; r.querySelector(".b").textContent = badge;
+        r.querySelector(".y").innerHTML = "<em>Toi :</em> "; r.querySelector(".y").appendChild(document.createTextNode(DOSES[y]));
+        r.querySelector(".m").innerHTML = "<em>Moi :</em> "; r.querySelector(".m").appendChild(document.createTextNode(m === null ? "ma dose reste à compléter 😉" : DOSES[m]));
+        list.appendChild(r); if (!reduce) r.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        if (m !== null && m === y) burstAt(r, 3);
+      }, 500 + i * per);
+    });
+    later(() => summary(mine, hn, same, diff), 500 + N * per + 300);
+  }
+
+  function chips(ids) { const d = h("div", "lb-chips"); ids.forEach(i => { const s = h("span"); s.textContent = INGREDIENTS[i][0] + " " + INGREDIENTS[i][1]; d.appendChild(s); }); return d; }
+
+  function summary(mine, hn, same, diff) {
+    const filled = hn.filter(x => x !== null).length;
+    const sum = h("div", "lb-sum lb-noprint");
+    if (filled) {
+      const a = h("div", "lb-box"); a.appendChild(h("h4", "", "✅ Là où nous sommes d'accord (" + same.length + ")")); a.appendChild(same.length ? chips(same) : h("p", "", "Aucun ingrédient dosé de la même façon cette fois… et c'est ce qui rend la discussion intéressante !"));
+      const b = h("div", "lb-box"); b.appendChild(h("h4", "", "💬 Là où nos dosages diffèrent (" + diff.length + ")")); b.appendChild(diff.length ? chips(diff) : h("p", "", "Aucune différence : nos recettes sont identiques !"));
+      sum.append(a, b);
+      let best, label;
+      if (same.length) { const mx = Math.max(...same.map(i => mine[i])); best = same.filter(i => mine[i] === mx); label = "Notre ingrédient le plus important en commun"; }
+      else { const sc = INGREDIENTS.map((_, i) => (hn[i] === null ? -1 : Math.min(hn[i], mine[i]))); const mx = Math.max(...sc); best = sc.map((s, i) => (s === mx ? i : -1)).filter(i => i >= 0); label = "Le plus fort des deux côtés"; }
+      const c = h("div", "lb-box"); c.appendChild(h("h4", "", "⭐ " + label)); c.appendChild(chips(best));
+      if (same.length) c.appendChild(h("p", "av-note", "Dose choisie par nous deux : " + DOSES[mine[best[0]]].toLowerCase() + "."));
+      sum.appendChild(c);
+    }
+    if (filled && filled < N) sum.appendChild(h("p", "av-note", (N - filled) + " ingrédient" + (N - filled > 1 ? "s" : "") + " non comparé" + (N - filled > 1 ? "s" : "") + " : mes dosages sont encore à compléter."));
+    root.appendChild(sum);
+    /* recette finale comparée */
+    const sheet = h("div", "lb-sheet"); sheet.id = "lb-sheet";
+    sheet.appendChild(h("h4", "", "Notre recette comparée ⚗️"));
+    INGREDIENTS.forEach((ing, i) => {
+      const r = h("div", "lb-sr");
+      const nm = h("b"); nm.textContent = ing[0] + " " + ing[1];
+      const bars = h("div", "bars"); bars.innerHTML = `<i class="a" style="width:${(mine[i] + 1) / DOSES.length * 100}%"></i>` + (hn[i] === null ? "" : `<i class="m" style="width:${(hn[i] + 1) / DOSES.length * 100}%"></i>`);
+      const sm = h("small"); sm.textContent = "Toi : " + DOSES[mine[i]] + (hn[i] === null ? "" : " · Moi : " + DOSES[hn[i]]);
+      r.append(nm, bars, sm); sheet.appendChild(r);
+    });
+    sheet.appendChild(h("div", "lb-leg", "<span>Ta dose</span><span>Ma dose</span>"));
+    root.appendChild(sheet);
+    const acts = h("div", "av-acts lb-noprint"); const go = h("button", "av-btn main", "Découvrir l'ingrédient mystère ✨"); go.type = "button"; acts.appendChild(go); root.appendChild(acts);
+    sheet.scrollIntoView && !reduce && sum.scrollIntoView({ block: "start", behavior: "smooth" });
+    go.addEventListener("click", () => { acts.remove(); mystery(mine, hn, sheet); });
+  }
+
+  function mystery(mine, hn, sheet) {
+    const box = h("div", "lb-myst");
+    box.innerHTML = `<span class="fi" aria-hidden="true">🧪</span><h4></h4><p></p>`;
+    box.querySelector("h4").textContent = MYST_TITLE; box.querySelector("p").textContent = MYST;
+    root.appendChild(box);
+    const foot = h("div"); foot.style.cssText = "text-align:center;font-size:12.5px;font-style:italic;color:#80626A;border-top:1px dashed #EBD3CF;margin-top:8px;padding-top:8px";
+    foot.textContent = "Ingrédient mystère : toi et moi ❤️"; sheet.appendChild(foot);
+    box.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
+    later(() => { const r = box.getBoundingClientRect(); burst(r.left + r.width * .3, r.top + 40, 22); burst(r.left + r.width * .7, r.top + 40, 22); }, 400);
+    const acts = h("div", "av-acts lb-noprint");
+    const pr = h("button", "av-btn ghost", "🖨️ Imprimer notre recette"), dl = h("button", "av-btn ghost", "⬇️ Télécharger (.txt)"), again = h("button", "av-btn main", "Refaire une potion"); pr.type = dl.type = again.type = "button";
+    const note = h("p", "av-note lb-noprint"); note.setAttribute("role", "status");
+    pr.addEventListener("click", () => { note.textContent = "Impression en cours… si rien ne s'ouvre, utilise Ctrl/Cmd + P dans ton navigateur."; try { window.print(); } catch (e) {} });
+    dl.addEventListener("click", () => {
+      const lines = ["LE LABORATOIRE DE NOTRE COUPLE ❤️", ""];
+      INGREDIENTS.forEach((ing, i) => lines.push(ing[0] + " " + ing[1] + " — Toi : " + DOSES[mine[i]] + (hn[i] === null ? "" : " | Moi : " + DOSES[hn[i]])));
+      lines.push("", MYST_TITLE, MYST);
+      try {
+        const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" })); a.download = "notre-recette.txt";
+        document.body.appendChild(a); a.click(); a.remove(); note.textContent = "Recette téléchargée ❤️";
+      } catch (e) { note.textContent = "Le téléchargement n'a pas fonctionné : utilise plutôt l'impression."; }
+    });
+    again.addEventListener("click", start);
+    acts.append(pr, dl, again); root.append(acts, note);
+  }
+
+  window.showLaboratoire = function () {
+    clear(); run++;
+    root = window.avMount("lb");
+    root.appendChild(h("p", "av-kick", "Case 25"));
+    root.appendChild(h("div", "av-icons", "<span aria-hidden='true'>⚗️</span><span aria-hidden='true'>❤️</span><span aria-hidden='true'>🧪</span>"));
+    const t = h("h3", "av-title"); t.textContent = "Le laboratoire de notre couple ❤️"; root.appendChild(t);
+    root.appendChild(h("p", "av-text", N + " ingrédients représentent ce qui fait une belle relation. Dose chacun comme tu le ressens, puis nous comparerons nos deux recettes… et un dernier ingrédient, mystérieux, t'attend à la fin."));
+    const go = h("button", "av-btn main", "Entrer dans le laboratoire"); go.type = "button"; go.addEventListener("click", start);
+    const acts = h("div", "av-acts"); acts.appendChild(go); root.appendChild(acts);
   };
 })();
 
